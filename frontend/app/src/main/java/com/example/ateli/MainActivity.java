@@ -35,7 +35,12 @@ import com.example.ateli.databinding.ActivityMainBinding;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-
+import org.json.JSONObject;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 public class MainActivity extends AppCompatActivity {
 
     /** Chave do nome do usuário enviado pelo Login. */
@@ -332,59 +337,79 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void mostrarCidade(double latitude, double longitude) {
+        binding.btnLocalizacao.setText("Identificando cidade...");
+
         new Thread(() -> {
             String resultado = null;
+            String erro = null;
+            HttpURLConnection conexao = null;
 
             try {
-                Geocoder geocoder = new Geocoder(
-                        getApplicationContext(),
-                        new Locale("pt", "BR")
-                );
+                String endereco = "http://10.0.2.2:8080/localizacao/cidade"
+                        + "?latitude=" + latitude
+                        + "&longitude=" + longitude;
 
-                if (!Geocoder.isPresent()) {
-                    android.util.Log.e(
-                            "AtelieLocalizacao",
-                            "Serviço Geocoder indisponível no dispositivo"
-                    );
-                } else {
-                    List<Address> enderecos =
-                            geocoder.getFromLocation(latitude, longitude, 1);
+                URL url = new URL(endereco);
+                conexao = (HttpURLConnection) url.openConnection();
 
-                    if (enderecos != null && !enderecos.isEmpty()) {
-                        Address endereco = enderecos.get(0);
+                conexao.setRequestMethod("GET");
+                conexao.setConnectTimeout(5000);
+                conexao.setReadTimeout(10000);
+                conexao.setRequestProperty("Accept", "application/json");
 
-                        String cidade = endereco.getLocality();
+                int status = conexao.getResponseCode();
 
-                        if (cidade == null || cidade.isEmpty()) {
-                            cidade = endereco.getSubAdminArea();
-                        }
+                if (status != HttpURLConnection.HTTP_OK) {
+                    throw new Exception("API retornou HTTP " + status);
+                }
 
-                        String estado = endereco.getAdminArea();
+                StringBuilder resposta = new StringBuilder();
 
-                        if (cidade != null && !cidade.isEmpty()) {
-                            resultado = cidade;
+                try (BufferedReader leitor = new BufferedReader(
+                        new InputStreamReader(
+                                conexao.getInputStream(),
+                                StandardCharsets.UTF_8
+                        ))) {
 
-                            if (estado != null && !estado.isEmpty()) {
-                                resultado += ", " + estado;
-                            }
-                        }
-                    } else {
-                        android.util.Log.e(
-                                "AtelieLocalizacao",
-                                "Geocoder retornou lista vazia"
-                        );
+                    String linha;
+
+                    while ((linha = leitor.readLine()) != null) {
+                        resposta.append(linha);
                     }
+                }
+
+                JSONObject json = new JSONObject(resposta.toString());
+
+                String cidade = json.optString("cidade", "");
+                String uf = json.optString("uf", "");
+
+                if (!cidade.isEmpty()) {
+                    resultado = cidade;
+
+                    if (!uf.isEmpty()) {
+                        resultado += ", " + uf;
+                    }
+                } else {
+                    erro = "A API não retornou uma cidade";
                 }
 
             } catch (Exception e) {
                 android.util.Log.e(
                         "AtelieLocalizacao",
-                        "Erro ao identificar cidade: " + e.getMessage(),
+                        "Erro ao consultar API de localização",
                         e
                 );
+
+                erro = "Não foi possível consultar a API de localização";
+
+            } finally {
+                if (conexao != null) {
+                    conexao.disconnect();
+                }
             }
 
             final String cidadeEncontrada = resultado;
+            final String mensagemErro = erro;
 
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) return;
@@ -396,7 +421,9 @@ public class MainActivity extends AppCompatActivity {
 
                     Toast.makeText(
                             this,
-                            "Não foi possível identificar a cidade. Verifique o Logcat.",
+                            mensagemErro != null
+                                    ? mensagemErro
+                                    : "Não foi possível identificar a cidade",
                             Toast.LENGTH_LONG
                     ).show();
                 }
