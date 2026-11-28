@@ -6,7 +6,12 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.location.LocationManager;
 import android.os.Bundle;
-import android.os.CancellationSignal;
+import android.location.Address;
+import android.location.Geocoder;
+import android.location.Location;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
 import android.widget.PopupMenu;
 import android.widget.Toast;
 
@@ -16,7 +21,12 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
-import androidx.core.location.LocationManagerCompat;
+import com.google.android.gms.location.CurrentLocationRequest;
+import com.google.android.gms.location.FusedLocationProviderClient;
+import com.google.android.gms.location.LocationServices;
+import com.google.android.gms.location.Priority;
+import com.google.android.gms.tasks.CancellationTokenSource;
+
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
@@ -24,6 +34,7 @@ import com.example.ateli.databinding.ActivityMainBinding;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -37,16 +48,21 @@ public class MainActivity extends AppCompatActivity {
     /** Categoria escolhida no menu de filtros (enviada para o Explorar). */
     private String categoriaSelecionada = ObraRepositorio.CATEGORIA_TODAS;
 
-    /** Permite cancelar a busca de localização se a tela for fechada. */
-    private CancellationSignal sinalLocalizacao;
+    private static final String PREFS_LOCALIZACAO = "localizacao_atelie";
+    private static final String CHAVE_CIDADE = "cidade_selecionada";
+    private FusedLocationProviderClient fusedLocationClient;
+    private CancellationTokenSource tokenLocalizacao;
+    private final Handler handlerLocalizacao = new Handler(Looper.getMainLooper());
+    private Runnable timeoutLocalizacao;
 
-    private final ActivityResultLauncher<String> pedirLocalizacao =
-            registerForActivityResult(new ActivityResultContracts.RequestPermission(), permitida -> {
-                if (permitida) {
+    private final ActivityResultLauncher<String[]> pedirLocalizacao =
+            registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), permissoes -> {
+                boolean precisa = Boolean.TRUE.equals(permissoes.get(Manifest.permission.ACCESS_FINE_LOCATION));
+                boolean aproximada = Boolean.TRUE.equals(permissoes.get(Manifest.permission.ACCESS_COARSE_LOCATION));
+                if (precisa || aproximada) {
                     obterLocalizacaoAtual();
                 } else {
-                    Toast.makeText(this, "Permissão de localização não concedida",
-                            Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, "Permissão de localização não concedida", Toast.LENGTH_SHORT).show();
                 }
             });
 
@@ -56,6 +72,8 @@ public class MainActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
+        restaurarTextoLocalizacao();
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.main, (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -92,11 +110,8 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
-        // Ciclo de vida: cancela a localização pendente para o callback
-        // não tentar atualizar uma tela que já foi destruída.
-        if (sinalLocalizacao != null) {
-            sinalLocalizacao.cancel();
-        }
+        if (tokenLocalizacao != null) tokenLocalizacao.cancel();
+        if (timeoutLocalizacao != null) handlerLocalizacao.removeCallbacks(timeoutLocalizacao);
         super.onDestroy();
     }
 
@@ -186,15 +201,15 @@ public class MainActivity extends AppCompatActivity {
         PopupMenu menu = new PopupMenu(this, binding.btnLocalizacao);
         menu.getMenu().add("Usar localização atual");
         menu.getMenu().add("Escolher outra localização");
-
         menu.setOnMenuItemClickListener(item -> {
             if ("Usar localização atual".contentEquals(item.getTitle())) {
-                if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION)
-                        == PackageManager.PERMISSION_GRANTED) {
-                    obterLocalizacaoAtual();
-                } else {
-                    pedirLocalizacao.launch(Manifest.permission.ACCESS_COARSE_LOCATION);
-                }
+                boolean precisa = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
+                        == PackageManager.PERMISSION_GRANTED;
+                boolean aproximada = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION)
+                        == PackageManager.PERMISSION_GRANTED;
+                if (precisa || aproximada) obterLocalizacaoAtual();
+                else pedirLocalizacao.launch(new String[]{Manifest.permission.ACCESS_FINE_LOCATION,
+                        Manifest.permission.ACCESS_COARSE_LOCATION});
             } else {
                 Toast.makeText(this, "A escolha manual da cidade será adicionada em seguida",
                         Toast.LENGTH_SHORT).show();
@@ -204,54 +219,201 @@ public class MainActivity extends AppCompatActivity {
         menu.show();
     }
 
-    // =========================
-    // LOCALIZAÇÃO
-    // =========================
-
     private void obterLocalizacaoAtual() {
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION)
-                != PackageManager.PERMISSION_GRANTED) {
+        boolean precisa = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
+                == PackageManager.PERMISSION_GRANTED;
+        boolean aproximada = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION)
+                == PackageManager.PERMISSION_GRANTED;
+        if (!precisa && !aproximada) {
+            pedirLocalizacao.launch(new String[]{Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION});
             return;
         }
 
         LocationManager gerenciador = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
-        if (gerenciador == null
-                || !gerenciador.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
-            Toast.makeText(this, "Ative a localização do celular e tente novamente",
-                    Toast.LENGTH_LONG).show();
+        if (gerenciador == null || !gerenciador.isLocationEnabled()) {
+            restaurarTextoLocalizacao();
+            Toast.makeText(this, "Ative a localização do dispositivo", Toast.LENGTH_LONG).show();
             return;
         }
 
+        if (tokenLocalizacao != null) tokenLocalizacao.cancel();
+        if (timeoutLocalizacao != null) handlerLocalizacao.removeCallbacks(timeoutLocalizacao);
+        tokenLocalizacao = new CancellationTokenSource();
+        CancellationTokenSource pedidoAtual = tokenLocalizacao;
         binding.btnLocalizacao.setText("Obtendo localização...");
 
-        if (sinalLocalizacao != null) {
-            sinalLocalizacao.cancel();
+        // Uma posição recente evita esperar uma nova leitura do GPS no emulador.
+        try {
+            fusedLocationClient.getLastLocation().addOnSuccessListener(this, ultima -> {
+                if (tokenLocalizacao != pedidoAtual || isFinishing() || isDestroyed()) return;
+                if (ultima != null && SystemClock.elapsedRealtimeNanos() - ultima.getElapsedRealtimeNanos()
+                        <= 60_000_000_000L) {
+                    concluirLocalizacao(pedidoAtual, ultima);
+                } else {
+                    solicitarLocalizacaoAtual(pedidoAtual, precisa);
+                }
+            }).addOnFailureListener(this, erro -> {
+                if (tokenLocalizacao == pedidoAtual) solicitarLocalizacaoAtual(pedidoAtual, precisa);
+            });
+        } catch (SecurityException e) {
+            finalizarErroLocalizacao(pedidoAtual, "Permissão de localização insuficiente");
         }
-        sinalLocalizacao = new CancellationSignal();
+    }
 
-        LocationManagerCompat.getCurrentLocation(
-                gerenciador,
-                LocationManager.NETWORK_PROVIDER,
-                sinalLocalizacao,
-                ContextCompat.getMainExecutor(this),
-                local -> {
-                    if (isFinishing() || isDestroyed()) {
-                        return; // tela já fechada: não mexe na interface
+    private void solicitarLocalizacaoAtual(CancellationTokenSource pedido, boolean precisa) {
+        if (tokenLocalizacao != pedido) return;
+        CurrentLocationRequest requisicao = new CurrentLocationRequest.Builder()
+                .setPriority(precisa ? Priority.PRIORITY_HIGH_ACCURACY
+                        : Priority.PRIORITY_BALANCED_POWER_ACCURACY)
+                .setMaxUpdateAgeMillis(60_000)
+                .setDurationMillis(15_000)
+                .build();
+        timeoutLocalizacao = () -> {
+            if (tokenLocalizacao == pedido) {
+                finalizarErroLocalizacao(pedido, "Tempo esgotado ao obter localização");
+            }
+        };
+        handlerLocalizacao.postDelayed(timeoutLocalizacao, 16_000);
+        try {
+            fusedLocationClient.getCurrentLocation(requisicao, pedido.getToken())
+                    .addOnSuccessListener(this, local -> {
+                        if (tokenLocalizacao != pedido) return;
+                        if (local == null) {
+                            fusedLocationClient.getLastLocation()
+                                    .addOnSuccessListener(this, ultimaLocalizacao -> {
+                                        if (tokenLocalizacao != pedido) return;
+
+                                        if (ultimaLocalizacao != null) {
+                                            concluirLocalizacao(pedido, ultimaLocalizacao);
+                                        } else {
+                                            finalizarErroLocalizacao(
+                                                    pedido,
+                                                    "Não foi possível obter a localização"
+                                            );
+                                        }
+                                    })
+                                    .addOnFailureListener(this, erro -> {
+                                        if (tokenLocalizacao != pedido) return;
+
+                                        finalizarErroLocalizacao(
+                                                pedido,
+                                                "Erro ao recuperar localização"
+                                        );
+                                    });
+                        } else {
+                            concluirLocalizacao(pedido, local);
+                        }
+                    })
+                    .addOnFailureListener(this, erro -> {
+                        if (tokenLocalizacao == pedido)
+                            finalizarErroLocalizacao(pedido, "Erro ao obter localização: " + erro.getMessage());
+                    });
+        } catch (SecurityException e) {
+            finalizarErroLocalizacao(pedido, "Permissão de localização insuficiente");
+        }
+    }
+
+    private void concluirLocalizacao(CancellationTokenSource pedido, Location local) {
+        if (tokenLocalizacao != pedido || isFinishing() || isDestroyed()) return;
+        if (timeoutLocalizacao != null) handlerLocalizacao.removeCallbacks(timeoutLocalizacao);
+        tokenLocalizacao = null;
+        binding.btnLocalizacao.setText("Identificando cidade...");
+        mostrarCidade(local.getLatitude(), local.getLongitude());
+    }
+
+    private void finalizarErroLocalizacao(CancellationTokenSource pedido, String mensagem) {
+        if (tokenLocalizacao != pedido || isFinishing() || isDestroyed()) return;
+        if (timeoutLocalizacao != null) handlerLocalizacao.removeCallbacks(timeoutLocalizacao);
+        pedido.cancel();
+        tokenLocalizacao = null;
+        restaurarTextoLocalizacao();
+        Toast.makeText(this, mensagem, Toast.LENGTH_LONG).show();
+    }
+
+    private void mostrarCidade(double latitude, double longitude) {
+        new Thread(() -> {
+            String resultado = null;
+
+            try {
+                Geocoder geocoder = new Geocoder(
+                        getApplicationContext(),
+                        new Locale("pt", "BR")
+                );
+
+                if (!Geocoder.isPresent()) {
+                    android.util.Log.e(
+                            "AtelieLocalizacao",
+                            "Serviço Geocoder indisponível no dispositivo"
+                    );
+                } else {
+                    List<Address> enderecos =
+                            geocoder.getFromLocation(latitude, longitude, 1);
+
+                    if (enderecos != null && !enderecos.isEmpty()) {
+                        Address endereco = enderecos.get(0);
+
+                        String cidade = endereco.getLocality();
+
+                        if (cidade == null || cidade.isEmpty()) {
+                            cidade = endereco.getSubAdminArea();
+                        }
+
+                        String estado = endereco.getAdminArea();
+
+                        if (cidade != null && !cidade.isEmpty()) {
+                            resultado = cidade;
+
+                            if (estado != null && !estado.isEmpty()) {
+                                resultado += ", " + estado;
+                            }
+                        }
+                    } else {
+                        android.util.Log.e(
+                                "AtelieLocalizacao",
+                                "Geocoder retornou lista vazia"
+                        );
                     }
-                    if (local == null) {
-                        binding.btnLocalizacao.setText("⌖  Artistas próximos  ▾");
-                        Toast.makeText(this, "Não foi possível obter a localização",
-                                Toast.LENGTH_LONG).show();
-                        return;
-                    }
+                }
 
-                    binding.btnLocalizacao.setText("⌖  Minha localização  ▾");
+            } catch (Exception e) {
+                android.util.Log.e(
+                        "AtelieLocalizacao",
+                        "Erro ao identificar cidade: " + e.getMessage(),
+                        e
+                );
+            }
 
-                    // Coordenadas disponíveis para a futura busca de artistas.
-                    double latitude = local.getLatitude();
-                    double longitude = local.getLongitude();
-                    Toast.makeText(this, "Localização obtida: " + latitude + ", " + longitude,
-                            Toast.LENGTH_LONG).show();
-                });
+            final String cidadeEncontrada = resultado;
+
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+
+                if (cidadeEncontrada != null) {
+                    atualizarBotaoLocalizacao(cidadeEncontrada);
+                } else {
+                    restaurarTextoLocalizacao();
+
+                    Toast.makeText(
+                            this,
+                            "Não foi possível identificar a cidade. Verifique o Logcat.",
+                            Toast.LENGTH_LONG
+                    ).show();
+                }
+            });
+        }).start();
+    }
+
+    private void atualizarBotaoLocalizacao(String cidade) {
+        binding.btnLocalizacao.setText("⌖  " + cidade + "  ▾");
+        getSharedPreferences(PREFS_LOCALIZACAO, MODE_PRIVATE).edit()
+                .putString(CHAVE_CIDADE, cidade).apply();
+    }
+
+    private void restaurarTextoLocalizacao() {
+        String cidade = getSharedPreferences(PREFS_LOCALIZACAO, MODE_PRIVATE)
+                .getString(CHAVE_CIDADE, null);
+        binding.btnLocalizacao.setText(cidade == null || cidade.isEmpty()
+                ? "⌖  Artistas próximos  ▾" : "⌖  " + cidade + "  ▾");
     }
 }
