@@ -45,6 +45,7 @@ dependencies {
     implementation(libs.constraintlayout)
     implementation(libs.material)
     implementation(libs.recyclerview)
+    implementation("com.google.android.gms:play-services-location:21.3.0")
 
     // Comunicação com a API (HTTP + JSON)
     implementation("com.squareup.retrofit2:retrofit:2.11.0")
@@ -54,4 +55,5 @@ dependencies {
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)
+
 }
