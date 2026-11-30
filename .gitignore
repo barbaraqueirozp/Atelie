@@ -33,3 +33,4 @@ local.properties
 !.env.example
 **/application-local.properties
 **/application-local.yml
+**/.idea/
