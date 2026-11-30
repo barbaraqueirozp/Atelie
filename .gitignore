@@ -34,3 +34,6 @@ local.properties
 **/application-local.properties
 **/application-local.yml
 **/.idea/
+
+# Imagens enviadas pelos usuarios
+/backend/uploads/
