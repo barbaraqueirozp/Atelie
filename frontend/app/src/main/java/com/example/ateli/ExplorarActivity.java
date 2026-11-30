@@ -58,7 +58,13 @@ public class ExplorarActivity extends AppCompatActivity {
         binding.rvObras.setAdapter(adapter);
 
         binding.grupoFiltros.check(chipDaCategoria(categoriaAtual));
-        aplicarFiltro(categoriaAtual);
+        String buscaRecebida = getIntent().getStringExtra("EXTRA_BUSCA");
+
+        if (buscaRecebida != null && !buscaRecebida.trim().isEmpty()) {
+            aplicarFiltroPorTexto(buscaRecebida);
+        } else {
+            aplicarFiltro(categoriaAtual);
+        }
 
         binding.grupoFiltros.setOnCheckedStateChangeListener((grupo, idsMarcados) -> {
             if (!idsMarcados.isEmpty()) {
@@ -93,6 +99,47 @@ public class ExplorarActivity extends AppCompatActivity {
                 Toast.makeText(ExplorarActivity.this, mensagem, Toast.LENGTH_LONG).show();
             }
         });
+    }
+
+    private void aplicarFiltroPorTexto(String textoBusca) {
+        categoriaAtual = ObraRepositorio.CATEGORIA_TODAS;
+
+        binding.txtCategoria.setText("Busca: \"" + textoBusca + "\"");
+        binding.txtQuantidade.setText("Carregando...");
+
+        ObraRepositorio.listarPorCategoria(
+                ObraRepositorio.CATEGORIA_TODAS,
+                new ObraRepositorio.Resultado<List<Obra>>() {
+
+                    @Override
+                    public void sucesso(List<Obra> obras) {
+                        if (isFinishing() || isDestroyed()) return;
+
+                        String termo = textoBusca.toLowerCase().trim();
+                        List<Obra> filtradas = new ArrayList<>();
+
+                        for (Obra obra : obras) {
+                            boolean bateTitulo = obra.getTitulo() != null
+                                    && obra.getTitulo().toLowerCase().contains(termo);
+
+                            boolean bateArtista = obra.getArtista() != null
+                                    && obra.getArtista().toLowerCase().contains(termo);
+
+                            if (bateTitulo || bateArtista) {
+                                filtradas.add(obra);
+                            }
+                        }
+
+                        mostrarObras(filtradas);
+                    }
+
+                    @Override
+                    public void erro(String mensagem) {
+                        if (isFinishing() || isDestroyed()) return;
+                        binding.txtQuantidade.setText("Erro ao buscar obras");
+                    }
+                }
+        );
     }
 
     private void mostrarObras(List<Obra> obras) {
