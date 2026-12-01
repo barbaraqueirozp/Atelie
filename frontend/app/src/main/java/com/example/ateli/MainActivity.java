@@ -101,7 +101,15 @@ public class MainActivity extends AppCompatActivity {
         binding.btnExplorar.setOnClickListener(v -> abrirExplorar(categoriaSelecionada));
         binding.btnVerTudo.setOnClickListener(v -> abrirExplorar(ObraRepositorio.CATEGORIA_TODAS));
         binding.btnArte.setOnClickListener(v -> abrirExplorar(ObraRepositorio.CATEGORIA_TODAS));
-        binding.btnBusca.setOnClickListener(v -> binding.campoBusca.requestFocus());
+        binding.btnBusca.setOnClickListener(v -> {
+            String termoBuscar = binding.campoBusca.getText().toString().trim();
+
+            if (termoBuscar.isEmpty()) {
+                binding.campoBusca.requestFocus();
+            } else {
+                abrirExplorar(ObraRepositorio.CATEGORIA_TODAS, termoBuscar);
+            }
+        });
         binding.navExplorar.setOnClickListener(v -> abrirExplorar(ObraRepositorio.CATEGORIA_TODAS));
         binding.navPerfil.setOnClickListener(v ->
                 startActivity(new Intent(this, PerfilActivity.class)));
@@ -170,8 +178,17 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void abrirExplorar(String categoria) {
+        abrirExplorar(categoria, null);
+    }
+
+    private void abrirExplorar(String categoria, String busca) {
         Intent intent = new Intent(this, ExplorarActivity.class);
         intent.putExtra(ExplorarActivity.EXTRA_CATEGORIA, categoria);
+
+        if (busca != null && !busca.isEmpty()) {
+            intent.putExtra("EXTRA_BUSCA", busca);
+        }
+
         startActivity(intent);
     }
 
@@ -248,74 +265,60 @@ public class MainActivity extends AppCompatActivity {
         CancellationTokenSource pedidoAtual = tokenLocalizacao;
         binding.btnLocalizacao.setText("Obtendo localização...");
 
-        // Uma posição recente evita esperar uma nova leitura do GPS no emulador.
-        try {
-            fusedLocationClient.getLastLocation().addOnSuccessListener(this, ultima -> {
-                if (tokenLocalizacao != pedidoAtual || isFinishing() || isDestroyed()) return;
-                if (ultima != null && SystemClock.elapsedRealtimeNanos() - ultima.getElapsedRealtimeNanos()
-                        <= 60_000_000_000L) {
-                    concluirLocalizacao(pedidoAtual, ultima);
-                } else {
-                    solicitarLocalizacaoAtual(pedidoAtual, precisa);
-                }
-            }).addOnFailureListener(this, erro -> {
-                if (tokenLocalizacao == pedidoAtual) solicitarLocalizacaoAtual(pedidoAtual, precisa);
-            });
-        } catch (SecurityException e) {
-            finalizarErroLocalizacao(pedidoAtual, "Permissão de localização insuficiente");
-        }
+        // Solicita uma nova localização ao invés de reutilizar a anterior.
+        solicitarLocalizacaoAtual(pedidoAtual, precisa);
     }
 
     private void solicitarLocalizacaoAtual(CancellationTokenSource pedido, boolean precisa) {
         if (tokenLocalizacao != pedido) return;
+
         CurrentLocationRequest requisicao = new CurrentLocationRequest.Builder()
-                .setPriority(precisa ? Priority.PRIORITY_HIGH_ACCURACY
+                .setPriority(precisa
+                        ? Priority.PRIORITY_HIGH_ACCURACY
                         : Priority.PRIORITY_BALANCED_POWER_ACCURACY)
-                .setMaxUpdateAgeMillis(60_000)
+                .setMaxUpdateAgeMillis(0)
                 .setDurationMillis(15_000)
                 .build();
+
         timeoutLocalizacao = () -> {
             if (tokenLocalizacao == pedido) {
-                finalizarErroLocalizacao(pedido, "Tempo esgotado ao obter localização");
+                finalizarErroLocalizacao(
+                        pedido,
+                        "Tempo esgotado ao obter localização"
+                );
             }
         };
+
         handlerLocalizacao.postDelayed(timeoutLocalizacao, 16_000);
+
         try {
             fusedLocationClient.getCurrentLocation(requisicao, pedido.getToken())
                     .addOnSuccessListener(this, local -> {
                         if (tokenLocalizacao != pedido) return;
+
                         if (local == null) {
-                            fusedLocationClient.getLastLocation()
-                                    .addOnSuccessListener(this, ultimaLocalizacao -> {
-                                        if (tokenLocalizacao != pedido) return;
-
-                                        if (ultimaLocalizacao != null) {
-                                            concluirLocalizacao(pedido, ultimaLocalizacao);
-                                        } else {
-                                            finalizarErroLocalizacao(
-                                                    pedido,
-                                                    "Não foi possível obter a localização"
-                                            );
-                                        }
-                                    })
-                                    .addOnFailureListener(this, erro -> {
-                                        if (tokenLocalizacao != pedido) return;
-
-                                        finalizarErroLocalizacao(
-                                                pedido,
-                                                "Erro ao recuperar localização"
-                                        );
-                                    });
+                            finalizarErroLocalizacao(
+                                    pedido,
+                                    "Não foi possível obter uma nova localização"
+                            );
                         } else {
                             concluirLocalizacao(pedido, local);
                         }
                     })
                     .addOnFailureListener(this, erro -> {
-                        if (tokenLocalizacao == pedido)
-                            finalizarErroLocalizacao(pedido, "Erro ao obter localização: " + erro.getMessage());
+                        if (tokenLocalizacao == pedido) {
+                            finalizarErroLocalizacao(
+                                    pedido,
+                                    "Erro ao obter localização: " + erro.getMessage()
+                            );
+                        }
                     });
+
         } catch (SecurityException e) {
-            finalizarErroLocalizacao(pedido, "Permissão de localização insuficiente");
+            finalizarErroLocalizacao(
+                    pedido,
+                    "Permissão de localização insuficiente"
+            );
         }
     }
 

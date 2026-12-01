@@ -33,3 +33,7 @@ local.properties
 !.env.example
 **/application-local.properties
 **/application-local.yml
+**/.idea/
+
+# Imagens enviadas pelos usuarios
+/backend/uploads/
