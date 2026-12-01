@@ -111,6 +111,27 @@ public class MainActivity extends AppCompatActivity {
             }
         });
         binding.navExplorar.setOnClickListener(v -> abrirExplorar(ObraRepositorio.CATEGORIA_TODAS));
+        binding.navAdicionar.setOnClickListener(v -> {
+
+            if (Sessao.temAtelie(this)) {
+
+                // Usuário já possui ateliê
+                startActivity(new Intent(this, PublicarObraActivity.class));
+
+            } else {
+
+                // Usuário ainda não possui ateliê
+                new androidx.appcompat.app.AlertDialog.Builder(this)
+                        .setTitle("Quer começar a vender suas obras?")
+                        .setMessage("Para publicar obras no Ateliê, você precisa cadastrar seu espaço de venda. Deseja fazer isso agora?")
+                        .setNegativeButton("Agora não", (dialog, which) -> dialog.dismiss())
+                        .setPositiveButton("Cadastrar meu ateliê", (dialog, which) -> {
+                            startActivity(new Intent(this, CadastroAtelieActivity.class));
+                        })
+                        .show();
+            }
+        });
+
         binding.navPerfil.setOnClickListener(v ->
                 startActivity(new Intent(this, PerfilActivity.class)));
     }
