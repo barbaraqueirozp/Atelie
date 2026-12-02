@@ -20,7 +20,8 @@ public class Obra {
     private double preco;
     private String descricao;
     private String imagemCapa;   // ex.: "/imagens/brisa_tropical.jpeg" ou null
-
+    private String cidade;
+    public String getCidade(){return cidade;}
     public int getId() { return idObra; }
     public String getTitulo() { return titulo; }
     public String getArtista() { return nomeVendedor; }

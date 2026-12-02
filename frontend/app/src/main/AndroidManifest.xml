@@ -78,10 +78,16 @@
             android:name=".MainActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".FavoritosActivity"
+            android:exported="false" />
+
         <!-- Login: tela inicial do aplicativo -->
         <activity
             android:name=".LoginActivity"
             android:exported="true">
+
+
 
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

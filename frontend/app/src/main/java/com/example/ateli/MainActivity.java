@@ -113,6 +113,10 @@ public class MainActivity extends AppCompatActivity {
         binding.navExplorar.setOnClickListener(v -> abrirExplorar(ObraRepositorio.CATEGORIA_TODAS));
         binding.navPerfil.setOnClickListener(v ->
                 startActivity(new Intent(this, PerfilActivity.class)));
+        binding.navFavoritos.setOnClickListener(v ->
+
+                startActivity(new Intent(this, FavoritosActivity.class)));
+
     }
 
     @Override

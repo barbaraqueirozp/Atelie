@@ -1,10 +1,14 @@
 package com.example.ateli;
 
+import android.content.Context;
+
 import androidx.annotation.NonNull;
 
 import com.example.ateli.api.ApiClient;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -87,6 +91,25 @@ public final class ObraRepositorio {
             @Override
             public void onFailure(@NonNull Call<Obra> call, @NonNull Throwable t) {
                 resultado.erro("Sem conexão com o servidor");
+            }
+        });
+    }
+   // ** Favoritos do usuário: busca as obras da API e fica só com as favoritadas. */
+    public static void listarFavoritos(Context c, String categoria,
+                                       Resultado<List<Obra>> resultado) {
+        Set<String> ids = Favoritos.ids(c);
+        listarPorCategoria(categoria, new Resultado<List<Obra>>() {
+            @Override
+            public void sucesso(List<Obra> todas) {
+                List<Obra> favoritas = new ArrayList<>();
+                for (Obra o : todas) {
+                    if (ids.contains(String.valueOf(o.getId()))) favoritas.add(o);
+                }
+                resultado.sucesso(favoritas);
+            }
+            @Override
+            public void erro(String mensagem) {
+                resultado.erro(mensagem);
             }
         });
     }

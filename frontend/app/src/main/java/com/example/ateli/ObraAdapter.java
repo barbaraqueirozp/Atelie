@@ -95,6 +95,14 @@ public class ObraAdapter extends RecyclerView.Adapter<ObraAdapter.ObraViewHolder
                 binding.imgObra.setImageDrawable(null);
             }
             binding.imgObra.setContentDescription("Obra " + obra.getTitulo());
+            android.content.Context ctx = binding.getRoot().getContext();
+            binding.btnFavoritar.setImageResource(Favoritos.ehFavorito(ctx, obra.getId())
+                    ? R.drawable.ic_coracao_cheio : R.drawable.ic_coracao_vazio);
+            binding.btnFavoritar.setOnClickListener(v -> {
+                Favoritos.alternar(ctx, obra.getId());
+                binding.btnFavoritar.setImageResource(Favoritos.ehFavorito(ctx, obra.getId())
+                        ? R.drawable.ic_coracao_cheio : R.drawable.ic_coracao_vazio);
+            });
 
             binding.getRoot().setOnClickListener(v -> {
                 if (listener != null) {

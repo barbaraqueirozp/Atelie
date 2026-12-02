@@ -82,6 +82,13 @@ public class ObraDetalheActivity extends AppCompatActivity {
 
         binding.btnVoltar.setOnClickListener(v -> finish());
         binding.btnAgendarVisita.setOnClickListener(v -> abrirDatePicker());
+        binding.btnFavoritar.setImageResource(Favoritos.ehFavorito(this, obra.getId())
+                ? R.drawable.ic_coracao_cheio : R.drawable.ic_coracao_vazio);
+        binding.btnFavoritar.setOnClickListener(v -> {
+            Favoritos.alternar(this, obra.getId());
+            binding.btnFavoritar.setImageResource(Favoritos.ehFavorito(this, obra.getId())
+                    ? R.drawable.ic_coracao_cheio : R.drawable.ic_coracao_vazio);
+        });
     }
 
     @Override
