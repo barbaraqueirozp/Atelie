@@ -36,8 +36,7 @@ public class MainActivity extends AppCompatActivity {
         binding.navInicio.setOnClickListener(v -> abrirInicio());
         binding.navExplorar.setOnClickListener(v -> abrirExplorar(ObraRepositorio.CATEGORIA_TODAS, null, false));
         binding.navAdicionar.setOnClickListener(v -> abrirPublicacao());
-        binding.navFavoritos.setOnClickListener(v ->
-                Toast.makeText(this, "Favoritos em breve", Toast.LENGTH_SHORT).show());
+        binding.navFavoritos.setOnClickListener(v -> abrirFavoritos());
         binding.navPerfil.setOnClickListener(v -> abrirPerfil());
     }
 
@@ -78,5 +77,22 @@ public class MainActivity extends AppCompatActivity {
                             startActivity(new Intent(this, CadastroAtelieActivity.class)))
                     .show();
         }
+    }
+    private void abrirFavoritos() {
+
+        if (getSupportFragmentManager()
+                .findFragmentById(R.id.fragmentContainer)
+                instanceof FavoritosFragment) {
+            return;
+        }
+
+        getSupportFragmentManager()
+                .beginTransaction()
+                .setReorderingAllowed(true)
+                .replace(
+                        R.id.fragmentContainer,
+                        new FavoritosFragment()
+                )
+                .commit();
     }
 }
