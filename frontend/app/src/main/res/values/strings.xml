@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">Ateliê</string>
+    <string name="imagem_obra">Imagem da obra</string>
+    <string name="remover_favoritos">Remover dos favoritos</string>
 </resources>

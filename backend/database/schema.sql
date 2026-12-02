@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict t5klVAxL58MwIIZWywnESuXcUPf1mhw6s4r2Zdegbgajqs1b1zpQV9EKjinifpz
+\restrict Nk3sQbZJumuMsqPnSM7Gu7QdDMgasaZo55FbuGUD6ZypEvk6TuSCgehYO441ygd
 
 -- Dumped from database version 18.6
 -- Dumped by pg_dump version 19.0
@@ -132,6 +132,17 @@ CREATE SEQUENCE public.avaliacao_id_avaliacao_seq
 --
 
 ALTER SEQUENCE public.avaliacao_id_avaliacao_seq OWNED BY public.avaliacao.id_avaliacao;
+
+
+--
+-- Name: favorito; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.favorito (
+    id_usuario integer NOT NULL,
+    id_obra integer NOT NULL,
+    data_criacao timestamp without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
 
 
 --
@@ -556,6 +567,14 @@ ALTER TABLE ONLY public.avaliacao
 
 
 --
+-- Name: favorito favorito_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.favorito
+    ADD CONSTRAINT favorito_pkey PRIMARY KEY (id_usuario, id_obra);
+
+
+--
 -- Name: imagem_obra imagem_obra_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -620,6 +639,13 @@ ALTER TABLE ONLY public.visita
 
 
 --
+-- Name: idx_favorito_obra; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_favorito_obra ON public.favorito USING btree (id_obra);
+
+
+--
 -- Name: uq_visita_horario_ativo; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -646,6 +672,22 @@ CREATE TRIGGER trigger_atualizar_venda BEFORE UPDATE OF status ON public.obra_ar
 
 ALTER TABLE ONLY public.atelie
     ADD CONSTRAINT atelie_id_usuario_fkey FOREIGN KEY (id_usuario) REFERENCES public.usuario(id_usuario) ON DELETE CASCADE;
+
+
+--
+-- Name: favorito favorito_obra_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.favorito
+    ADD CONSTRAINT favorito_obra_fkey FOREIGN KEY (id_obra) REFERENCES public.obra_arte(id_obra) ON DELETE CASCADE;
+
+
+--
+-- Name: favorito favorito_usuario_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.favorito
+    ADD CONSTRAINT favorito_usuario_fkey FOREIGN KEY (id_usuario) REFERENCES public.usuario(id_usuario) ON DELETE CASCADE;
 
 
 --
@@ -748,4 +790,4 @@ ALTER TABLE ONLY public.visita
 -- PostgreSQL database dump complete
 --
 
-\unrestrict t5klVAxL58MwIIZWywnESuXcUPf1mhw6s4r2Zdegbgajqs1b1zpQV9EKjinifpz
+\unrestrict Nk3sQbZJumuMsqPnSM7Gu7QdDMgasaZo55FbuGUD6ZypEvk6TuSCgehYO441ygd

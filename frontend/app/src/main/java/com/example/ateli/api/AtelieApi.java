@@ -18,6 +18,8 @@ import retrofit2.http.PUT;
 import retrofit2.http.PATCH;
 import java.util.Map;
 import java.util.List;
+import retrofit2.http.DELETE;
+
 public interface AtelieApi {
     @Multipart
     @POST("obras")
@@ -100,5 +102,20 @@ public interface AtelieApi {
     @PATCH("minhas-visitas/{idVisita}/cancelar")
     Call<VisitaResponse> cancelarVisita(
             @Path("idVisita") int idVisita
+    );
+
+    // SISTEMA DE FAVORITOS
+
+    @GET("favoritos")
+    Call<List<Obra>> listarFavoritos();
+
+    @PUT("favoritos/{idObra}")
+    Call<FavoritoResponse> adicionarFavorito(
+            @Path("idObra") int idObra
+    );
+
+    @DELETE("favoritos/{idObra}")
+    Call<FavoritoResponse> removerFavorito(
+            @Path("idObra") int idObra
     );
 }

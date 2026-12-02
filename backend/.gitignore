@@ -59,3 +59,4 @@ http-client.private.env.json
 ### Logs ###
 *.log
 teste-endereco.http
+teste-favoritos.http
