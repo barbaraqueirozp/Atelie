@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict Nk3sQbZJumuMsqPnSM7Gu7QdDMgasaZo55FbuGUD6ZypEvk6TuSCgehYO441ygd
+\restrict jabcYDXgx8bKOeSd8nIzImwHXW2E8IJYYdDFdjX79R24mHDIWr7HXkGYfyTc7sW
 
 -- Dumped from database version 18.6
 -- Dumped by pg_dump version 19.0
@@ -234,7 +234,7 @@ CREATE TABLE public.obra_arte (
     data_venda timestamp without time zone,
     visualizacoes integer DEFAULT 0,
     CONSTRAINT check_obra_preco CHECK ((preco >= (0)::numeric)),
-    CONSTRAINT check_obra_status CHECK (((status)::text = ANY ((ARRAY['disponivel'::character varying, 'vendida'::character varying, 'reservada'::character varying, 'em_analise'::character varying])::text[])))
+    CONSTRAINT check_obra_status CHECK (((status)::text = ANY ((ARRAY['disponivel'::character varying, 'vendida'::character varying, 'reservada'::character varying, 'em_analise'::character varying, 'excluida'::character varying])::text[])))
 );
 
 
@@ -790,4 +790,4 @@ ALTER TABLE ONLY public.visita
 -- PostgreSQL database dump complete
 --
 
-\unrestrict Nk3sQbZJumuMsqPnSM7Gu7QdDMgasaZo55FbuGUD6ZypEvk6TuSCgehYO441ygd
+\unrestrict jabcYDXgx8bKOeSd8nIzImwHXW2E8IJYYdDFdjX79R24mHDIWr7HXkGYfyTc7sW

@@ -1,3 +1,4 @@
+
 package com.example.ateli;
 
 import androidx.annotation.DrawableRes;
@@ -19,6 +20,12 @@ public class Obra {
     private String imagemCapa;
     private String cidade;
     private String estado;
+
+    // Novos campos para gerenciamento
+    private String dimensoes;
+    private String status;
+    private String dataCadastro;
+    private int visualizacoes;
 
     public int getId() {
         return idObra;
@@ -56,8 +63,61 @@ public class Obra {
         return estado;
     }
 
+    public String getDimensoes() {
+        return dimensoes;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public String getDataCadastro() {
+        return dataCadastro;
+    }
+
+    public int getVisualizacoes() {
+        return visualizacoes;
+    }
+
     public String getImagemUrl() {
         return ApiClient.urlCompleta(imagemCapa);
+    }
+
+    public boolean podeEditar() {
+        return "disponivel".equals(status)
+                || "em_analise".equals(status);
+    }
+
+    public boolean podeExcluir() {
+        return podeEditar();
+    }
+
+    public String getStatusFormatado() {
+
+        if (status == null) {
+            return "Não informado";
+        }
+
+        switch (status) {
+
+            case "disponivel":
+                return "Disponível";
+
+            case "vendida":
+                return "Vendida";
+
+            case "reservada":
+                return "Reservada";
+
+            case "em_analise":
+                return "Em análise";
+
+            case "excluida":
+                return "Excluída";
+
+            default:
+                return "Não informado";
+        }
     }
 
     @DrawableRes

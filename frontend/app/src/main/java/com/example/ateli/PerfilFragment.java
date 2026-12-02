@@ -68,6 +68,11 @@ public class PerfilFragment extends Fragment {
         });
         binding.btnPublicar.setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), PublicarObraActivity.class)));
+        binding.btnGerenciarObras.setOnClickListener(v ->
+                startActivity(new Intent(
+                        requireContext(),
+                        MinhasObrasActivity.class
+                )));
         binding.btnCadastrarAtelie.setOnClickListener(v -> abrirCadastroAtelie());
         binding.btnVerComoCliente.setOnClickListener(v ->
                 abrirMeuPerfilPublico());

@@ -174,3 +174,34 @@ A tabela de favoritos já está incluída na estrutura completa do banco. Não �
 Todos os endpoints exigem autenticação JWT.
 
 Os favoritos são vinculados ao usuário autenticado e armazenados individualmente no banco de dados.
+
+
+## Atualização do banco — Gerenciamento de obras
+
+Para integrantes que já possuem o banco Atelie criado,
+execute a migração:
+
+database/migrations/002_gerenciamento_obras.sql
+
+O arquivo pode ser aberto e executado pelo DBeaver,
+utilizando o banco Atelie.
+
+Caso a migração de favoritos ainda não tenha sido aplicada,
+execute primeiro a 001_favoritos.sql.
+
+A atualização adiciona o status "excluida" às obras,
+permitindo a exclusão lógica sem apagar seu histórico.
+
+Novas funcionalidades:
+
+- Listagem das obras do artista autenticado.
+- Edição de título, descrição, categoria e preço.
+- Substituição opcional da imagem.
+- Exclusão lógica de obras.
+- Remoção dos favoritos associados às obras excluídas.
+- Proteção contra edição e exclusão de obras vendidas,
+  reservadas ou vinculadas a transações não canceladas.
+
+Para instalações novas, utilize database/schema.sql.
+
+Não importe o schema completo sobre um banco existente.

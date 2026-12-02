@@ -60,3 +60,4 @@ http-client.private.env.json
 *.log
 teste-endereco.http
 teste-favoritos.http
+teste-gerenciar-obras.http

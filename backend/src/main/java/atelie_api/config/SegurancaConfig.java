@@ -1,8 +1,6 @@
 
 package atelie_api.config;
 
-import jakarta.servlet.DispatcherType;
-
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -13,6 +11,8 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+
+import jakarta.servlet.DispatcherType;
 
 @Configuration
 public class SegurancaConfig {
@@ -77,7 +77,18 @@ public class SegurancaConfig {
 
                 .requestMatchers(
                     HttpMethod.PUT,
-                    "/usuarios/{id}/atelie"
+                    "/usuarios/{id}/atelie",
+                    "/obras/{id}"
+                ).authenticated()
+
+                .requestMatchers(
+                    HttpMethod.DELETE,
+                    "/obras/{id}"
+                ).authenticated()
+
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/minhas-obras"
                 ).authenticated()
 
                 .requestMatchers(
