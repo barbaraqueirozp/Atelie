@@ -10,6 +10,7 @@ import java.util.Locale;
 public class Obra {
 
     private int idObra;
+    private int idVendedor;
     private String titulo;
     private String nomeVendedor;
     private String tecnica;
@@ -19,12 +20,34 @@ public class Obra {
     private String cidade;
     private String estado;
 
-    public int getId() { return idObra; }
-    public String getTitulo() { return titulo; }
-    public String getArtista() { return nomeVendedor; }
-    public String getCategoria() { return tecnica; }
-    public double getPreco() { return preco; }
-    public String getDescricao() { return descricao; }
+    public int getId() {
+        return idObra;
+    }
+
+    public int getIdVendedor() {
+        return idVendedor;
+    }
+
+    public String getTitulo() {
+        return titulo;
+    }
+
+    public String getArtista() {
+        return nomeVendedor;
+    }
+
+    public String getCategoria() {
+        return tecnica;
+    }
+
+    public double getPreco() {
+        return preco;
+    }
+
+    public String getDescricao() {
+        return descricao;
+    }
+
     public String getCidade() {
         return cidade;
     }
@@ -33,16 +56,20 @@ public class Obra {
         return estado;
     }
 
-    public String getImagemUrl() { return ApiClient.urlCompleta(imagemCapa); }
-
-    /** Cor de fundo usada enquanto não há foto (alterna entre duas). */
-    @DrawableRes
-    public int getFundoRes() {
-        return idObra % 2 == 0 ? R.drawable.bg_imagem_obra_2 : R.drawable.bg_imagem_obra_1;
+    public String getImagemUrl() {
+        return ApiClient.urlCompleta(imagemCapa);
     }
 
-    /** Preço formatado no padrão brasileiro, ex.: "R$ 1.240,00". */
+    @DrawableRes
+    public int getFundoRes() {
+        return idObra % 2 == 0
+                ? R.drawable.bg_imagem_obra_2
+                : R.drawable.bg_imagem_obra_1;
+    }
+
     public String getPrecoFormatado() {
-        return NumberFormat.getCurrencyInstance(new Locale("pt", "BR")).format(preco);
+        return NumberFormat.getCurrencyInstance(
+                new Locale("pt", "BR")
+        ).format(preco);
     }
 }

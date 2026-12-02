@@ -1,7 +1,8 @@
-
 package com.example.ateli;
 
+import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -9,29 +10,18 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
-import androidx.fragment.app.Fragment;
 
 import com.bumptech.glide.Glide;
 import com.example.ateli.databinding.ActivityObraDetalheBinding;
-import com.google.android.material.datepicker.CalendarConstraints;
-import com.google.android.material.datepicker.DateValidatorPointForward;
-import com.google.android.material.datepicker.MaterialDatePicker;
 
 public class ObraDetalheActivity extends AppCompatActivity {
 
     public static final String EXTRA_OBRA_ID =
             "com.example.ateli.EXTRA_OBRA_ID";
 
-    private static final String TAG_PICKER_VISITA =
-            "picker_visita";
-
-    private static final String ESTADO_DATA_VISITA =
-            "estado_data_visita";
-
     private ActivityObraDetalheBinding binding;
     private Obra obra;
     private int obraId;
-    private long dataVisitaMillis = -1L;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -41,7 +31,6 @@ public class ObraDetalheActivity extends AppCompatActivity {
         obraId = getIntent().getIntExtra(EXTRA_OBRA_ID, -1);
 
         if (obraId <= 0) {
-
             Toast.makeText(
                     this,
                     "Obra não encontrada",
@@ -78,7 +67,28 @@ public class ObraDetalheActivity extends AppCompatActivity {
                 }
         );
 
+        binding.btnVoltar.setOnClickListener(v -> finish());
+
         configurarFavorito();
+        configurarAgendamento();
+        carregarObra();
+    }
+
+    @Override
+    protected void onResume() {
+
+        super.onResume();
+
+        if (binding != null && !isFinishing()) {
+            carregarFavoritos();
+        }
+    }
+
+    // =========================
+    // CARREGAR OBRA
+    // =========================
+
+    private void carregarObra() {
 
         ObraRepositorio.buscarPorId(
                 obraId,
@@ -93,6 +103,7 @@ public class ObraDetalheActivity extends AppCompatActivity {
 
                         preencherTela();
                         atualizarCoracao();
+                        atualizarAgendamento();
                     }
 
                     @Override
@@ -109,46 +120,6 @@ public class ObraDetalheActivity extends AppCompatActivity {
                         finish();
                     }
                 }
-        );
-
-        if (savedInstanceState != null) {
-
-            dataVisitaMillis = savedInstanceState.getLong(
-                    ESTADO_DATA_VISITA, -1L
-            );
-
-            if (dataVisitaMillis != -1L) {
-                mostrarDataVisita();
-            }
-        }
-
-        reconectarDatePicker();
-
-        binding.btnVoltar.setOnClickListener(v -> finish());
-
-        binding.btnAgendarVisita.setOnClickListener(
-                v -> abrirDatePicker()
-        );
-    }
-
-    @Override
-    protected void onResume() {
-
-        super.onResume();
-
-        if (binding != null && !isFinishing()) {
-            carregarFavoritos();
-        }
-    }
-
-    @Override
-    protected void onSaveInstanceState(Bundle outState) {
-
-        super.onSaveInstanceState(outState);
-
-        outState.putLong(
-                ESTADO_DATA_VISITA,
-                dataVisitaMillis
         );
     }
 
@@ -288,84 +259,115 @@ public class ObraDetalheActivity extends AppCompatActivity {
     }
 
     // =========================
-    // MATERIAL DATE PICKER
+    // AGENDAMENTO DE VISITAS
     // =========================
 
-    private void abrirDatePicker() {
+    private void configurarAgendamento() {
 
-        if (getSupportFragmentManager()
-                .findFragmentByTag(TAG_PICKER_VISITA) != null) {
+        binding.btnAgendarVisita.setEnabled(false);
+
+        binding.btnAgendarVisita.setText("Agendar visita");
+
+        binding.txtDataVisita.setVisibility(View.GONE);
+
+        binding.btnAgendarVisita.setOnClickListener(
+                v -> abrirAgendamento()
+        );
+    }
+
+    private void atualizarAgendamento() {
+
+        if (obra == null) return;
+
+        int idArtista = obra.getIdVendedor();
+
+        boolean propriaObra =
+                idArtista == Sessao.idUsuario(this);
+
+        if (propriaObra) {
+
+            binding.btnAgendarVisita.setVisibility(View.GONE);
+
+            binding.txtDataVisita.setVisibility(View.VISIBLE);
+
+            binding.txtDataVisita.setText(
+                    "Esta obra pertence ao seu ateliê."
+            );
+
+        } else if (idArtista <= 0) {
+
+            binding.btnAgendarVisita.setVisibility(View.GONE);
+
+            binding.txtDataVisita.setVisibility(View.VISIBLE);
+
+            binding.txtDataVisita.setText(
+                    "Agendamento indisponível."
+            );
+
+        } else {
+
+            binding.btnAgendarVisita.setVisibility(View.VISIBLE);
+
+            binding.btnAgendarVisita.setEnabled(true);
+
+            binding.txtDataVisita.setVisibility(View.GONE);
+        }
+    }
+
+    private void abrirAgendamento() {
+
+        if (obra == null) return;
+
+        if (!Sessao.possuiToken(this)) {
+
+            Toast.makeText(
+                    this,
+                    "Faça login para agendar uma visita.",
+                    Toast.LENGTH_SHORT
+            ).show();
+
             return;
         }
 
-        CalendarConstraints restricoes =
-                new CalendarConstraints.Builder()
-                        .setStart(
-                                MaterialDatePicker.todayInUtcMilliseconds()
-                        )
-                        .setValidator(
-                                DateValidatorPointForward.now()
-                        )
-                        .build();
+        int idArtista = obra.getIdVendedor();
 
-        MaterialDatePicker<Long> picker =
-                MaterialDatePicker.Builder.datePicker()
-                        .setTitleText("Data da visita ao ateliê")
-                        .setSelection(
-                                dataVisitaMillis != -1L
-                                        ? dataVisitaMillis
-                                        : MaterialDatePicker.todayInUtcMilliseconds()
-                        )
-                        .setCalendarConstraints(restricoes)
-                        .build();
+        if (idArtista <= 0) {
 
-        picker.addOnPositiveButtonClickListener(
-                this::aoEscolherData
-        );
+            Toast.makeText(
+                    this,
+                    "Artista não encontrado.",
+                    Toast.LENGTH_SHORT
+            ).show();
 
-        picker.show(
-                getSupportFragmentManager(),
-                TAG_PICKER_VISITA
-        );
-    }
-
-    @SuppressWarnings("unchecked")
-    private void reconectarDatePicker() {
-
-        Fragment fragment = getSupportFragmentManager()
-                .findFragmentByTag(TAG_PICKER_VISITA);
-
-        if (fragment instanceof MaterialDatePicker) {
-
-            ((MaterialDatePicker<Long>) fragment)
-                    .addOnPositiveButtonClickListener(
-                            this::aoEscolherData
-                    );
+            return;
         }
-    }
 
-    private void aoEscolherData(Long selecao) {
+        if (idArtista == Sessao.idUsuario(this)) {
 
-        if (selecao == null) return;
+            Toast.makeText(
+                    this,
+                    "Você não pode agendar visitas ao próprio ateliê.",
+                    Toast.LENGTH_SHORT
+            ).show();
 
-        dataVisitaMillis = selecao;
+            return;
+        }
 
-        mostrarDataVisita();
-
-        Toast.makeText(
+        Intent intent = new Intent(
                 this,
-                "Visita agendada!",
-                Toast.LENGTH_SHORT
-        ).show();
-    }
-
-    private void mostrarDataVisita() {
-
-        binding.txtDataVisita.setText(
-                "Visita marcada para "
-                        + Datas.formatarPorExtenso(dataVisitaMillis)
+                AgendarVisitaActivity.class
         );
 
-        binding.btnAgendarVisita.setText("Alterar data");
+        intent.putExtra(
+                AgendarVisitaActivity.EXTRA_ID_ARTISTA,
+                idArtista
+        );
+
+        intent.putExtra(
+                AgendarVisitaActivity.EXTRA_TITULO_OBRA,
+                obra.getTitulo()
+        );
+
+        startActivity(intent);
     }
 }
