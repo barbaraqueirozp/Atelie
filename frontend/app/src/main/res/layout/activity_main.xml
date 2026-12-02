@@ -1,97 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/main"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/fundo_creme">
-
-    <androidx.fragment.app.FragmentContainerView
-        android:id="@+id/fragmentContainer"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        app:layout_constraintBottom_toTopOf="@id/barraInferior"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <!-- ================= BARRA INFERIOR ================= -->
-
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/barraInferior"
-        android:layout_width="0dp"
-        android:layout_height="68dp"
-        android:background="@color/branco"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent">
-
-        <TextView
-            android:id="@+id/navInicio"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:gravity="center"
-            android:text="⌂"
-            android:textColor="@color/texto_escuro"
-            android:textSize="30sp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/navExplorar"
-            app:layout_constraintHorizontal_chainStyle="spread"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <TextView
-            android:id="@+id/navExplorar"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:gravity="center"
-            android:text="◉"
-            android:textColor="@color/icone_inativo"
-            android:textSize="27sp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/navAdicionar"
-            app:layout_constraintStart_toEndOf="@id/navInicio"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <TextView
-            android:id="@+id/navAdicionar"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:gravity="center"
-            android:text="+"
-            android:textColor="@color/coral"
-            android:textSize="38sp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/navFavoritos"
-            app:layout_constraintStart_toEndOf="@id/navExplorar"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <TextView
-            android:id="@+id/navFavoritos"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:gravity="center"
-            android:text="♡"
-            android:textColor="@color/icone_inativo"
-            android:textSize="32sp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/navPerfil"
-            app:layout_constraintStart_toEndOf="@id/navAdicionar"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <TextView
-            android:id="@+id/navPerfil"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:gravity="center"
-            android:text="♙"
-            android:textColor="@color/icone_inativo"
-            android:textSize="29sp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@id/navFavoritos"
-            app:layout_constraintTop_toTopOf="parent" />
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/main" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/fundo_creme">
+    <androidx.fragment.app.FragmentContainerView android:id="@+id/fragmentContainer" android:layout_width="0dp" android:layout_height="0dp" app:layout_constraintBottom_toTopOf="@id/barraInferior" app:layout_constraintTop_toTopOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"/>
+    <LinearLayout android:id="@+id/barraInferior" android:layout_width="0dp" android:layout_height="76dp" android:orientation="horizontal" android:gravity="center_vertical" android:background="@color/branco" android:elevation="4dp" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent">
+        <LinearLayout android:id="@+id/navInicio" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical" android:gravity="center" android:clickable="true" android:focusable="true" android:contentDescription="Início" android:background="?attr/selectableItemBackground">
+            <ImageView android:id="@+id/iconeInicio" android:layout_width="25dp" android:layout_height="25dp" android:src="@drawable/ic_nav_inicio" android:importantForAccessibility="no" app:tint="@color/icone_inativo"/>
+            <TextView android:id="@+id/labelInicio" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Início" android:textSize="11sp" android:textColor="@color/icone_inativo" android:importantForAccessibility="no"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/navExplorar" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical" android:gravity="center" android:clickable="true" android:focusable="true" android:contentDescription="Explorar" android:background="?attr/selectableItemBackground">
+            <ImageView android:id="@+id/iconeExplorar" android:layout_width="25dp" android:layout_height="25dp" android:src="@drawable/ic_nav_explorar" android:importantForAccessibility="no" app:tint="@color/icone_inativo"/>
+            <TextView android:id="@+id/labelExplorar" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Explorar" android:textSize="11sp" android:textColor="@color/icone_inativo" android:importantForAccessibility="no"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/navAdicionar" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical" android:gravity="center" android:clickable="true" android:focusable="true" android:contentDescription="Adicionar" android:background="?attr/selectableItemBackground">
+            <ImageView android:id="@+id/iconeAdicionar" android:layout_width="38dp" android:layout_height="38dp" android:src="@drawable/ic_nav_adicionar" android:importantForAccessibility="no" android:background="@drawable/bg_nav_adicionar" android:padding="8dp" app:tint="@android:color/white"/>
+            <TextView android:id="@+id/labelAdicionar" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Adicionar" android:textSize="11sp" android:textColor="@color/icone_inativo" android:importantForAccessibility="no"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/navFavoritos" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical" android:gravity="center" android:clickable="true" android:focusable="true" android:contentDescription="Favoritos" android:background="?attr/selectableItemBackground">
+            <ImageView android:id="@+id/iconeFavoritos" android:layout_width="25dp" android:layout_height="25dp" android:src="@drawable/ic_nav_favoritos" android:importantForAccessibility="no" app:tint="@color/icone_inativo"/>
+            <TextView android:id="@+id/labelFavoritos" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Favoritos" android:textSize="11sp" android:textColor="@color/icone_inativo" android:importantForAccessibility="no"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/navPerfil" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical" android:gravity="center" android:clickable="true" android:focusable="true" android:contentDescription="Perfil" android:background="?attr/selectableItemBackground">
+            <ImageView android:id="@+id/iconePerfil" android:layout_width="25dp" android:layout_height="25dp" android:src="@drawable/ic_nav_perfil" android:importantForAccessibility="no" app:tint="@color/icone_inativo"/>
+            <TextView android:id="@+id/labelPerfil" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Perfil" android:textSize="11sp" android:textColor="@color/icone_inativo" android:importantForAccessibility="no"/>
+        </LinearLayout>
+    </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>
