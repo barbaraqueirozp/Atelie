@@ -102,6 +102,11 @@ public class PerfilActivity extends AppCompatActivity {
                 v -> emBreve("Minhas compras", "🛍", "Aqui você vai acompanhar suas compras e entregas."));
         item(binding.menuFavoritas, "♡", "Favoritas", "Obras que você marcou com coração",
                 v -> emBreve("Favoritas", "♡", "As obras que você favoritar vão aparecer aqui."));
+        item(binding.menuVisitas, "📅", "Visitas",
+                "Acompanhe seus agendamentos",
+                v -> startActivity(
+                        new Intent(this, VisitasActivity.class)
+                ));
         item(binding.menuNotificacoes, "🔔", "Notificações", "Vendas, visitas e novidades",
                 v -> emBreve("Notificações", "🔔", "Avisos sobre compras, vendas e visitas aos ateliês."));
         item(binding.menuConversas, "💬", "Conversas", "Mensagens com artistas e compradores",

@@ -1,7 +1,6 @@
 package com.example.ateli;
 
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.text.Editable;
 import android.widget.Toast;
@@ -20,11 +19,11 @@ import com.example.ateli.databinding.ActivityLoginBinding;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
+import com.example.ateli.api.PerfilResponse;
 
 public class LoginActivity extends AppCompatActivity {
 
     private ActivityLoginBinding binding;
-    private SharedPreferences preferences;
 
     /**
      * Abre o Cadastro e recebe de volta o e-mail cadastrado (Intent de resultado),
@@ -50,8 +49,7 @@ public class LoginActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityLoginBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-
-        preferences = getSharedPreferences(CadastroActivity.PREFS_USUARIO, MODE_PRIVATE);
+        verificarSessaoExistente();
 
         binding.btnEntrar.setOnClickListener(v -> fazerLogin());
 
@@ -60,6 +58,85 @@ public class LoginActivity extends AppCompatActivity {
 
         binding.btnEsqueciSenha.setOnClickListener(v ->
                 Toast.makeText(this, "Recuperação de senha", Toast.LENGTH_SHORT).show());
+    }
+
+
+    private void verificarSessaoExistente() {
+
+        int idUsuario = Sessao.idUsuario(this);
+
+        if (idUsuario <= 0 || !Sessao.possuiToken(this)) {
+            Sessao.sair(this);
+            return;
+        }
+
+        binding.btnEntrar.setEnabled(false);
+        binding.btnCriarConta.setEnabled(false);
+
+        ApiClient.get().buscarPerfil(idUsuario)
+                .enqueue(new Callback<PerfilResponse>() {
+
+                    @Override
+                    public void onResponse(
+                            @NonNull Call<PerfilResponse> call,
+                            @NonNull Response<PerfilResponse> resposta
+                    ) {
+
+                        if (isFinishing() || isDestroyed()) return;
+
+                        binding.btnEntrar.setEnabled(true);
+                        binding.btnCriarConta.setEnabled(true);
+
+                        if (resposta.isSuccessful()
+                                && resposta.body() != null
+                                && Sessao.possuiToken(LoginActivity.this)) {
+
+                            Intent intent = new Intent(
+                                    LoginActivity.this,
+                                    MainActivity.class
+                            );
+
+                            intent.putExtra(
+                                    MainActivity.EXTRA_NOME_USUARIO,
+                                    Sessao.nome(LoginActivity.this)
+                            );
+
+                            startActivity(intent);
+                            finish();
+
+                        } else if (resposta.code() == 401
+                                || resposta.code() == 403) {
+
+                            Sessao.sair(LoginActivity.this);
+
+                        } else {
+
+                            Toast.makeText(
+                                    LoginActivity.this,
+                                    "Não foi possível verificar sua sessão.",
+                                    Toast.LENGTH_LONG
+                            ).show();
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(
+                            @NonNull Call<PerfilResponse> call,
+                            @NonNull Throwable t
+                    ) {
+
+                        if (isFinishing() || isDestroyed()) return;
+
+                        binding.btnEntrar.setEnabled(true);
+                        binding.btnCriarConta.setEnabled(true);
+
+                        Toast.makeText(
+                                LoginActivity.this,
+                                "Sem conexão. Tente novamente.",
+                                Toast.LENGTH_LONG
+                        ).show();
+                    }
+                });
     }
 
     private void fazerLogin() {
@@ -93,9 +170,31 @@ public class LoginActivity extends AppCompatActivity {
                 if (resposta.isSuccessful() && resposta.body() != null) {
                     UsuarioResponse usuario = resposta.body();
 
-                    // Guarda só a sessão (id, nome e tipo de conta) — a senha NÃO fica no celular
-                    Sessao.salvar(LoginActivity.this, usuario);
+                    // Verifica se a API retornou o token JWT
+                    if (usuario.token == null || usuario.token.trim().isEmpty()) {
+                        Toast.makeText(
+                                LoginActivity.this,
+                                "Erro de autenticação: token não recebido.",
+                                Toast.LENGTH_LONG
+                        ).show();
+                        return;
+                    }
 
+                    // Guarda os dados da sessão e o token JWT criptografado
+                    try {
+
+                        Sessao.salvar(LoginActivity.this, usuario);
+
+                    } catch (IllegalStateException e) {
+
+                        Toast.makeText(
+                                LoginActivity.this,
+                                "Não foi possível proteger sua sessão. Tente novamente.",
+                                Toast.LENGTH_LONG
+                        ).show();
+
+                        return;
+                    }
                     Toast.makeText(LoginActivity.this, "Login realizado com sucesso!",
                             Toast.LENGTH_SHORT).show();
 

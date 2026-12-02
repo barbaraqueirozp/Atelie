@@ -1,53 +1,105 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/fundo_creme">
+    android:background="@color/fundo_creme"
+    android:fillViewport="true"
+    android:scrollbars="none">
 
-    <androidx.constraintlayout.widget.Guideline
-        android:id="@+id/guiaInicio"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        app:layout_constraintGuide_begin="@dimen/margem_tela" />
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
 
-    <androidx.constraintlayout.widget.Guideline
-        android:id="@+id/guiaFim"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        app:layout_constraintGuide_end="@dimen/margem_tela" />
-
-    <!-- ================= FILTROS DE CATEGORIA ================= -->
-
-    <HorizontalScrollView
-        android:id="@+id/scrollFiltros"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="28dp"
-        android:clipToPadding="false"
-        android:paddingStart="@dimen/margem_tela"
-        android:paddingEnd="@dimen/margem_tela"
-        android:scrollbars="none"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
-
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/grupoFiltros"
+        <androidx.constraintlayout.widget.Guideline
+            android:id="@+id/guiaInicio"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:orientation="vertical"
+            app:layout_constraintGuide_begin="@dimen/margem_tela" />
+
+        <androidx.constraintlayout.widget.Guideline
+            android:id="@+id/guiaFim"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            app:layout_constraintGuide_end="@dimen/margem_tela" />
+
+        <!-- ================= LOCALIZAÇÃO ================= -->
+
+        <TextView
+            android:id="@+id/txtLocalizacaoExplorar"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="⌖ Localização"
+            android:textColor="@color/texto_escuro"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            app:layout_constraintStart_toStartOf="@id/guiaInicio"
+            app:layout_constraintEnd_toEndOf="@id/guiaFim"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/grupoLocalizacao"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            app:singleSelection="true"
             app:selectionRequired="true"
             app:singleLine="true"
-            app:singleSelection="true">
+            app:layout_constraintStart_toStartOf="@id/guiaInicio"
+            app:layout_constraintEnd_toEndOf="@id/guiaFim"
+            app:layout_constraintTop_toBottomOf="@id/txtLocalizacaoExplorar">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipLocal"
+                style="@style/Atelie.ChipFiltro"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="Perto de mim" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipBrasil"
+                style="@style/Atelie.ChipFiltro"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Todo o Brasil" />
+
+        </com.google.android.material.chip.ChipGroup>
+
+        <!-- ================= CATEGORIAS ================= -->
+
+        <HorizontalScrollView
+            android:id="@+id/scrollFiltros"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:clipToPadding="false"
+            android:paddingStart="@dimen/margem_tela"
+            android:paddingEnd="@dimen/margem_tela"
+            android:scrollbars="none"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/grupoLocalizacao">
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/grupoFiltros"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:selectionRequired="true"
+                app:singleLine="true"
+                app:singleSelection="true">
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipEmAlta"
                     style="@style/Atelie.ChipFiltro"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" android:checked="true"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
                     android:text="Em alta" />
 
                 <com.google.android.material.chip.Chip
@@ -71,86 +123,92 @@
                     android:layout_height="wrap_content"
                     android:text="Fotografia" />
 
-        </com.google.android.material.chip.ChipGroup>
-    </HorizontalScrollView>
+            </com.google.android.material.chip.ChipGroup>
 
-    <!-- ================= TÍTULO ================= -->
+        </HorizontalScrollView>
 
-    <TextView
-        android:id="@+id/txtTitulo"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
-        android:text="Explorar"
-        android:textColor="@color/texto_escuro"
-        android:textSize="38sp"
-        android:textStyle="bold"
-        app:layout_constraintEnd_toEndOf="@id/guiaFim"
-        app:layout_constraintStart_toStartOf="@id/guiaInicio"
-        app:layout_constraintTop_toBottomOf="@id/scrollFiltros" />
+        <!-- ================= TÍTULOS ================= -->
 
-    <TextView
-        android:id="@+id/txtSubtitulo"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:text="Obras disponíveis para compra agora."
-        android:textColor="@color/texto_cinza"
-        android:textSize="17sp"
-        app:layout_constraintEnd_toEndOf="@id/guiaFim"
-        app:layout_constraintStart_toStartOf="@id/guiaInicio"
-        app:layout_constraintTop_toBottomOf="@id/txtTitulo" />
+        <TextView
+            android:id="@+id/txtTitulo"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Explorar"
+            android:textColor="@color/texto_escuro"
+            android:textSize="38sp"
+            android:textStyle="bold"
+            app:layout_constraintEnd_toEndOf="@id/guiaFim"
+            app:layout_constraintStart_toStartOf="@id/guiaInicio"
+            app:layout_constraintTop_toBottomOf="@id/scrollFiltros" />
 
-    <TextView
-        android:id="@+id/txtCategoria"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
-        android:text="Em alta"
-        android:textColor="@color/texto_escuro"
-        android:textSize="28sp"
-        android:textStyle="bold"
-        app:layout_constraintEnd_toStartOf="@id/txtQuantidade"
-        app:layout_constraintStart_toStartOf="@id/guiaInicio"
-        app:layout_constraintTop_toBottomOf="@id/txtSubtitulo" />
+        <TextView
+            android:id="@+id/txtSubtitulo"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Obras disponíveis para compra agora."
+            android:textColor="@color/texto_cinza"
+            android:textSize="17sp"
+            app:layout_constraintEnd_toEndOf="@id/guiaFim"
+            app:layout_constraintStart_toStartOf="@id/guiaInicio"
+            app:layout_constraintTop_toBottomOf="@id/txtTitulo" />
 
-    <TextView
-        android:id="@+id/txtQuantidade"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:textColor="@color/coral"
-        android:textSize="16sp"
-        android:textStyle="bold"
-        app:layout_constraintBaseline_toBaselineOf="@id/txtCategoria"
-        app:layout_constraintEnd_toEndOf="@id/guiaFim" />
+        <TextView
+            android:id="@+id/txtCategoria"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="Em alta"
+            android:textColor="@color/texto_escuro"
+            android:textSize="28sp"
+            android:textStyle="bold"
+            app:layout_constraintEnd_toStartOf="@id/txtQuantidade"
+            app:layout_constraintStart_toStartOf="@id/guiaInicio"
+            app:layout_constraintTop_toBottomOf="@id/txtSubtitulo" />
 
-    <!-- ================= LISTA (RecyclerView em grade) ================= -->
+        <TextView
+            android:id="@+id/txtQuantidade"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/coral"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            app:layout_constraintBaseline_toBaselineOf="@id/txtCategoria"
+            app:layout_constraintEnd_toEndOf="@id/guiaFim" />
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvObras"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_marginTop="10dp"
-        android:clipToPadding="false"
-        android:paddingStart="18dp"
-        android:paddingEnd="18dp"
-        android:paddingBottom="24dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/txtCategoria" />
+        <!-- ================= LISTA DE OBRAS ================= -->
 
-    <TextView
-        android:id="@+id/txtVazio"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
-        android:text="Ainda não há obras nesta categoria."
-        android:textColor="@color/texto_cinza"
-        android:textSize="17sp"
-        android:visibility="gone"
-        app:layout_constraintEnd_toEndOf="@id/guiaFim"
-        app:layout_constraintStart_toStartOf="@id/guiaInicio"
-        app:layout_constraintTop_toBottomOf="@id/txtCategoria" />
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvObras"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:clipToPadding="false"
+            android:nestedScrollingEnabled="false"
+            android:paddingStart="18dp"
+            android:paddingEnd="18dp"
+            android:paddingBottom="24dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/txtCategoria" />
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+        <!-- ================= ESTADO VAZIO ================= -->
+
+        <TextView
+            android:id="@+id/txtVazio"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:paddingBottom="24dp"
+            android:text="Ainda não há obras nesta categoria."
+            android:textColor="@color/texto_cinza"
+            android:textSize="17sp"
+            android:visibility="gone"
+            app:layout_constraintEnd_toEndOf="@id/guiaFim"
+            app:layout_constraintStart_toStartOf="@id/guiaInicio"
+            app:layout_constraintTop_toBottomOf="@id/txtCategoria" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</androidx.core.widget.NestedScrollView>

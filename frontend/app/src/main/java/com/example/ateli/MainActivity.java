@@ -41,16 +41,44 @@ import java.net.URL;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import androidx.appcompat.app.AlertDialog;
+import org.json.JSONArray;
+import android.app.ProgressDialog;
+import java.util.Collections;
+import java.text.Normalizer;
+import android.view.View;
+import android.widget.EditText;
+import android.text.Editable;
+import android.text.TextWatcher;
+import androidx.recyclerview.widget.RecyclerView;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import com.google.android.material.button.MaterialButton;
+import com.example.ateli.api.AteliePublicoResponse;
+import com.example.ateli.api.AteliePublicoResponse;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import android.view.View;
+import android.widget.Toast;
+import java.util.List;
 public class MainActivity extends AppCompatActivity {
 
-    /** Chave do nome do usuário enviado pelo Login. */
+    /**
+     * Chave do nome do usuário enviado pelo Login.
+     */
     public static final String EXTRA_NOME_USUARIO = "com.example.ateli.EXTRA_NOME_USUARIO";
 
     private static final String ESTADO_CATEGORIA = "estado_categoria";
 
     private ActivityMainBinding binding;
+    private int versaoConsultaCidade = 0;
+    private final List<String> cidadesIBGE = new ArrayList<>();
+    private static final String PREFS_CACHE_IBGE = "cache_ibge";
 
-    /** Categoria escolhida no menu de filtros (enviada para o Explorar). */
+    private static final String CHAVE_CACHE_CIDADES = "lista_cidades";
+
+    private static final String CHAVE_DATA_CACHE = "data_cache";
+
+    private static final long VALIDADE_CACHE =
+            30L * 24 * 60 * 60 * 1000;
     private String categoriaSelecionada = ObraRepositorio.CATEGORIA_TODAS;
 
     private static final String PREFS_LOCALIZACAO = "localizacao_atelie";
@@ -59,6 +87,8 @@ public class MainActivity extends AppCompatActivity {
     private CancellationTokenSource tokenLocalizacao;
     private final Handler handlerLocalizacao = new Handler(Looper.getMainLooper());
     private Runnable timeoutLocalizacao;
+    private AtelieAdapter atelieAdapter;
+    private int versaoBuscaArtistas = 0;
 
     private final ActivityResultLauncher<String[]> pedirLocalizacao =
             registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), permissoes -> {
@@ -94,8 +124,32 @@ public class MainActivity extends AppCompatActivity {
 
         mostrarSaudacao();
         configurarDestaques();
+        configurarArtistas();
 
         binding.btnLocalizacao.setOnClickListener(v -> abrirMenuLocalizacao());
+        binding.btnOutraLocalizacao.setOnClickListener(
+                v -> abrirSeletorCidade()
+        );
+
+        binding.btnExplorarBrasil.setOnClickListener(v -> {
+
+            Intent intent = new Intent(
+                    MainActivity.this,
+                    ExplorarActivity.class
+            );
+
+            intent.putExtra(
+                    ExplorarActivity.EXTRA_CATEGORIA,
+                    ObraRepositorio.CATEGORIA_TODAS
+            );
+
+            intent.putExtra(
+                    ExplorarActivity.EXTRA_EXPLORAR_BRASIL,
+                    true
+            );
+
+            startActivity(intent);
+        });
         binding.btnFiltros.setOnClickListener(v -> abrirMenuFiltros());
 
         binding.btnExplorar.setOnClickListener(v -> abrirExplorar(categoriaSelecionada));
@@ -168,30 +222,56 @@ public class MainActivity extends AppCompatActivity {
     // =========================
 
     private void configurarDestaques() {
-        // Começa vazio e preenche quando a API responder
-        ObraAdapter adapter = new ObraAdapter(new ArrayList<>(), true, this::abrirDetalhe);
+        binding.cardSemObras.setVisibility(View.GONE);
+        binding.rvDestaques.setVisibility(View.GONE);
+        binding.btnVerTudo.setVisibility(View.GONE);
+
+        ObraAdapter adapter = new ObraAdapter(
+                new ArrayList<>(), true, this::abrirDetalhe
+        );
+
         binding.rvDestaques.setAdapter(adapter);
         binding.rvDestaques.setHasFixedSize(true);
 
         ObraRepositorio.listarTodas(new ObraRepositorio.Resultado<List<Obra>>() {
+
             @Override
             public void sucesso(List<Obra> obras) {
+
                 if (isFinishing() || isDestroyed()) return;
-                adapter.atualizarLista(obras);
+
+                List<Obra> obrasFiltradas =
+                        filtrarObrasPorLocalizacao(obras);
+
+                adapter.atualizarLista(obrasFiltradas);
+                boolean semObras = obrasFiltradas.isEmpty();
+
+                binding.cardSemObras.setVisibility(
+                        semObras ? View.VISIBLE : View.GONE
+                );
+
+                binding.rvDestaques.setVisibility(
+                        semObras ? View.GONE : View.VISIBLE
+                );
+
+                binding.btnVerTudo.setVisibility(
+                        semObras ? View.GONE : View.VISIBLE
+                );
             }
 
             @Override
             public void erro(String mensagem) {
+
                 if (isFinishing() || isDestroyed()) return;
-                Toast.makeText(MainActivity.this, mensagem, Toast.LENGTH_LONG).show();
+
+                Toast.makeText(
+                        MainActivity.this,
+                        mensagem,
+                        Toast.LENGTH_LONG
+                ).show();
             }
         });
     }
-
-    // =========================
-    // NAVEGAÇÃO (Intents explícitas)
-    // =========================
-
     private void abrirDetalhe(Obra obra) {
         Intent intent = new Intent(this, ObraDetalheActivity.class);
         intent.putExtra(ObraDetalheActivity.EXTRA_OBRA_ID, obra.getId());
@@ -203,6 +283,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void abrirExplorar(String categoria, String busca) {
+
         Intent intent = new Intent(this, ExplorarActivity.class);
         intent.putExtra(ExplorarActivity.EXTRA_CATEGORIA, categoria);
 
@@ -242,27 +323,43 @@ public class MainActivity extends AppCompatActivity {
 
     private void abrirMenuLocalizacao() {
         PopupMenu menu = new PopupMenu(this, binding.btnLocalizacao);
+
         menu.getMenu().add("Usar localização atual");
         menu.getMenu().add("Escolher outra localização");
+
         menu.setOnMenuItemClickListener(item -> {
+
             if ("Usar localização atual".contentEquals(item.getTitle())) {
-                boolean precisa = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
-                        == PackageManager.PERMISSION_GRANTED;
-                boolean aproximada = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION)
-                        == PackageManager.PERMISSION_GRANTED;
-                if (precisa || aproximada) obterLocalizacaoAtual();
-                else pedirLocalizacao.launch(new String[]{Manifest.permission.ACCESS_FINE_LOCATION,
-                        Manifest.permission.ACCESS_COARSE_LOCATION});
+
+                boolean precisa = ContextCompat.checkSelfPermission(
+                        this, Manifest.permission.ACCESS_FINE_LOCATION
+                ) == PackageManager.PERMISSION_GRANTED;
+
+                boolean aproximada = ContextCompat.checkSelfPermission(
+                        this, Manifest.permission.ACCESS_COARSE_LOCATION
+                ) == PackageManager.PERMISSION_GRANTED;
+
+                if (precisa || aproximada) {
+                    obterLocalizacaoAtual();
+                } else {
+                    pedirLocalizacao.launch(new String[]{
+                            Manifest.permission.ACCESS_FINE_LOCATION,
+                            Manifest.permission.ACCESS_COARSE_LOCATION
+                    });
+                }
+
             } else {
-                Toast.makeText(this, "A escolha manual da cidade será adicionada em seguida",
-                        Toast.LENGTH_SHORT).show();
+                abrirSeletorCidade();
             }
+
             return true;
         });
+
         menu.show();
     }
 
     private void obterLocalizacaoAtual() {
+        versaoConsultaCidade++;
         boolean precisa = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
                 == PackageManager.PERMISSION_GRANTED;
         boolean aproximada = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION)
@@ -361,6 +458,8 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void mostrarCidade(double latitude, double longitude) {
+        final int versaoConsulta = ++versaoConsultaCidade;
+
         binding.btnLocalizacao.setText("Identificando cidade...");
 
         new Thread(() -> {
@@ -436,7 +535,8 @@ public class MainActivity extends AppCompatActivity {
             final String mensagemErro = erro;
 
             runOnUiThread(() -> {
-                if (isFinishing() || isDestroyed()) return;
+                if (isFinishing() || isDestroyed()
+                        || versaoConsulta != versaoConsultaCidade) return;
 
                 if (cidadeEncontrada != null) {
                     atualizarBotaoLocalizacao(cidadeEncontrada);
@@ -456,9 +556,16 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void atualizarBotaoLocalizacao(String cidade) {
+
         binding.btnLocalizacao.setText("⌖  " + cidade + "  ▾");
-        getSharedPreferences(PREFS_LOCALIZACAO, MODE_PRIVATE).edit()
-                .putString(CHAVE_CIDADE, cidade).apply();
+
+        getSharedPreferences(PREFS_LOCALIZACAO, MODE_PRIVATE)
+                .edit()
+                .putString(CHAVE_CIDADE, cidade)
+                .apply();
+
+        configurarDestaques();
+        carregarArtistas();
     }
 
     private void restaurarTextoLocalizacao() {
@@ -466,5 +573,563 @@ public class MainActivity extends AppCompatActivity {
                 .getString(CHAVE_CIDADE, null);
         binding.btnLocalizacao.setText(cidade == null || cidade.isEmpty()
                 ? "⌖  Artistas próximos  ▾" : "⌖  " + cidade + "  ▾");
+    }
+    private void salvarCacheCidades(List<String> cidades) {
+
+        JSONArray json = new JSONArray();
+
+        for (String cidade : cidades) {
+            json.put(cidade);
+        }
+
+        getSharedPreferences(PREFS_CACHE_IBGE, MODE_PRIVATE)
+                .edit()
+                .putString(CHAVE_CACHE_CIDADES, json.toString())
+                .putLong(CHAVE_DATA_CACHE, System.currentTimeMillis())
+                .apply();
+    }
+    private boolean recuperarCacheCidades() {
+
+        android.content.SharedPreferences prefs =
+                getSharedPreferences(PREFS_CACHE_IBGE, MODE_PRIVATE);
+
+        String json = prefs.getString(CHAVE_CACHE_CIDADES, null);
+
+        long dataCache = prefs.getLong(CHAVE_DATA_CACHE, 0);
+
+        if (json == null) {
+            return false;
+        }
+
+        if (System.currentTimeMillis() - dataCache > VALIDADE_CACHE) {
+            return false;
+        }
+
+        try {
+
+            JSONArray array = new JSONArray(json);
+
+            List<String> cidades = new ArrayList<>();
+
+            for (int i = 0; i < array.length(); i++) {
+                cidades.add(array.getString(i));
+            }
+
+            if (cidades.isEmpty()) {
+                return false;
+            }
+
+            cidadesIBGE.clear();
+            cidadesIBGE.addAll(cidades);
+
+            return true;
+
+        } catch (Exception e) {
+
+            android.util.Log.e(
+                    "AtelieIBGE",
+                    "Erro ao recuperar cache",
+                    e
+            );
+
+            return false;
+        }
+    }
+
+    private void carregarCidadesIBGE() {
+
+        if (recuperarCacheCidades()) {
+            abrirSeletorCidade();
+            return;
+        }
+
+        ProgressDialog progresso = new ProgressDialog(this);
+        progresso.setMessage("Carregando cidades...");
+        progresso.setCancelable(false);
+        progresso.show();
+
+        new Thread(() -> {
+
+            HttpURLConnection conexao = null;
+            List<String> cidades = new ArrayList<>();
+
+            try {
+
+                URL url = new URL(
+                        "https://servicodados.ibge.gov.br/api/v1/localidades/municipios"
+                );
+
+                conexao = (HttpURLConnection) url.openConnection();
+
+                conexao.setRequestMethod("GET");
+                conexao.setConnectTimeout(10000);
+                conexao.setReadTimeout(20000);
+
+                if (conexao.getResponseCode() != 200) {
+                    throw new Exception("Erro na API do IBGE");
+                }
+
+                StringBuilder resposta = new StringBuilder();
+
+                try (BufferedReader leitor = new BufferedReader(
+                        new InputStreamReader(
+                                conexao.getInputStream(),
+                                StandardCharsets.UTF_8
+                        ))) {
+
+                    String linha;
+
+                    while ((linha = leitor.readLine()) != null) {
+                        resposta.append(linha);
+                    }
+                }
+
+                JSONArray municipios = new JSONArray(resposta.toString());
+
+                for (int i = 0; i < municipios.length(); i++) {
+
+                    JSONObject municipio = municipios.getJSONObject(i);
+
+                    String nome = municipio.getString("nome");
+
+                    String uf = "";
+
+                    JSONObject microrregiao =
+                            municipio.optJSONObject("microrregiao");
+
+                    if (microrregiao != null) {
+
+                        JSONObject mesorregiao =
+                                microrregiao.optJSONObject("mesorregiao");
+
+                        if (mesorregiao != null) {
+
+                            JSONObject estado =
+                                    mesorregiao.optJSONObject("UF");
+
+                            if (estado != null) {
+                                uf = estado.optString("sigla", "");
+                            }
+                        }
+                    }
+
+                    if (uf.isEmpty()) {
+
+                        JSONObject regiaoImediata =
+                                municipio.optJSONObject("regiao-imediata");
+
+                        if (regiaoImediata != null) {
+
+                            JSONObject regiaoIntermediaria =
+                                    regiaoImediata.optJSONObject("regiao-intermediaria");
+
+                            if (regiaoIntermediaria != null) {
+
+                                JSONObject estado =
+                                        regiaoIntermediaria.optJSONObject("UF");
+
+                                if (estado != null) {
+                                    uf = estado.optString("sigla", "");
+                                }
+                            }
+                        }
+                    }
+
+                    if (uf.isEmpty()) {
+                        continue;
+                    }
+
+                    cidades.add(nome + ", " + uf);
+                }
+
+                Collections.sort(cidades);
+
+                salvarCacheCidades(cidades);
+
+                runOnUiThread(() -> {
+
+                    if (isFinishing() || isDestroyed()) return;
+
+                    progresso.dismiss();
+
+                    cidadesIBGE.clear();
+                    cidadesIBGE.addAll(cidades);
+
+                    abrirSeletorCidade();
+                });
+
+            } catch (Exception e) {
+
+                android.util.Log.e(
+                        "AtelieIBGE",
+                        "Erro ao carregar municípios",
+                        e
+                );
+
+                runOnUiThread(() -> {
+
+                    if (isFinishing() || isDestroyed()) return;
+
+                    progresso.dismiss();
+
+                    Toast.makeText(
+                            this,
+                            "Não foi possível carregar as cidades",
+                            Toast.LENGTH_LONG
+                    ).show();
+                });
+
+            } finally {
+
+                if (conexao != null) {
+                    conexao.disconnect();
+                }
+            }
+
+        }).start();
+    }
+
+    private String normalizarTexto(String texto) {
+
+        return Normalizer.normalize(texto, Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "")
+                .toLowerCase(Locale.ROOT)
+                .trim();
+    }
+    private List<Obra> filtrarObrasPorLocalizacao(List<Obra> obras) {
+
+        String localizacao = getSharedPreferences(
+                PREFS_LOCALIZACAO, MODE_PRIVATE
+        ).getString(CHAVE_CIDADE, null);
+
+        if (localizacao == null || localizacao.isEmpty()) {
+            return obras;
+        }
+
+        List<Obra> obrasFiltradas = new ArrayList<>();
+
+        for (Obra obra : obras) {
+
+            if (obra.getCidade() == null || obra.getEstado() == null) {
+                continue;
+            }
+
+            String localizacaoObra =
+                    obra.getCidade() + ", " + obra.getEstado();
+
+            if (normalizarTexto(localizacaoObra)
+                    .equals(normalizarTexto(localizacao))) {
+
+                obrasFiltradas.add(obra);
+            }
+        }
+
+        return obrasFiltradas;
+    }
+    private List<String> filtrarCidades(String texto) {
+
+        String busca = normalizarTexto(texto);
+
+        List<String> exatas = new ArrayList<>();
+        List<String> comecamCom = new ArrayList<>();
+        List<String> contem = new ArrayList<>();
+
+        for (String cidade : cidadesIBGE) {
+
+            String nome = normalizarTexto(
+                    cidade.split(", ", 2)[0]
+            );
+
+            String cidadeCompleta = normalizarTexto(cidade);
+
+            if (nome.equals(busca)
+                    || cidadeCompleta.equals(busca)) {
+
+                exatas.add(cidade);
+
+            } else if (nome.startsWith(busca)) {
+
+                comecamCom.add(cidade);
+
+            } else if (cidadeCompleta.contains(busca)) {
+
+                contem.add(cidade);
+            }
+        }
+
+        List<String> resultado = new ArrayList<>();
+
+        resultado.addAll(exatas);
+        resultado.addAll(comecamCom);
+        resultado.addAll(contem);
+
+        return resultado;
+    }
+    private void abrirSeletorCidade() {
+
+        if (cidadesIBGE.isEmpty()) {
+            carregarCidadesIBGE();
+            return;
+        }
+
+        View view = getLayoutInflater().inflate(
+                R.layout.dialog_localizacao, null
+        );
+
+        EditText campoPesquisa = view.findViewById(
+                R.id.campoPesquisaCidade
+        );
+
+        RecyclerView rvCidades = view.findViewById(
+                R.id.rvCidades
+        );
+
+        MaterialButton btnCancelar = view.findViewById(
+                R.id.btnCancelarLocalizacao
+        );
+
+        MaterialButton btnConfirmar = view.findViewById(
+                R.id.btnConfirmarLocalizacao
+        );
+
+        String cidadeAtual = getSharedPreferences(
+                PREFS_LOCALIZACAO, MODE_PRIVATE
+        ).getString(CHAVE_CIDADE, null);
+
+        CidadeAdapter adapter = new CidadeAdapter(cidadeAtual);
+
+        rvCidades.setLayoutManager(
+                new LinearLayoutManager(this)
+        );
+
+        rvCidades.setAdapter(adapter);
+
+        adapter.atualizarLista(cidadesIBGE);
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setView(view)
+                .create();
+
+        campoPesquisa.addTextChangedListener(new TextWatcher() {
+
+            @Override
+            public void beforeTextChanged(
+                    CharSequence s, int start,
+                    int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(
+                    CharSequence s, int start,
+                    int before, int count) {
+
+                adapter.atualizarLista(
+                        filtrarCidades(s.toString())
+                );
+
+                rvCidades.scrollToPosition(0);
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+            }
+        });
+
+        btnCancelar.setOnClickListener(v -> dialog.dismiss());
+
+        btnConfirmar.setOnClickListener(v -> {
+
+            String cidade = adapter.getCidadeSelecionada();
+
+            if (cidade == null || !cidadesIBGE.contains(cidade)) {
+
+                Toast.makeText(
+                        this,
+                        "Selecione uma cidade",
+                        Toast.LENGTH_SHORT
+                ).show();
+
+                return;
+            }
+
+            if (tokenLocalizacao != null) {
+                tokenLocalizacao.cancel();
+                tokenLocalizacao = null;
+            }
+
+            if (timeoutLocalizacao != null) {
+                handlerLocalizacao.removeCallbacks(
+                        timeoutLocalizacao
+                );
+            }
+
+            versaoConsultaCidade++;
+
+            atualizarBotaoLocalizacao(cidade);
+
+            dialog.dismiss();
+        });
+
+        dialog.show();
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawableResource(
+                    android.R.color.transparent
+            );
+        }
+    }
+    private void configurarArtistas() {
+
+        atelieAdapter = new AtelieAdapter(atelie -> {
+
+            Intent intent = new Intent(
+                    this,
+                    PerfilPublicoActivity.class
+            );
+
+            intent.putExtra(
+                    PerfilPublicoActivity.EXTRA_ID_ARTISTA,
+                    atelie.getIdUsuario().intValue()
+            );
+
+            intent.putExtra(
+                    PerfilPublicoActivity.EXTRA_NOME_ARTISTA,
+                    atelie.getNomeArtista()
+            );
+
+            intent.putExtra(
+                    PerfilPublicoActivity.EXTRA_NOME_ATELIE,
+                    atelie.getNomeAtelie()
+            );
+
+            intent.putExtra(
+                    PerfilPublicoActivity.EXTRA_ESPECIALIDADE,
+                    atelie.getEspecialidade()
+            );
+
+            intent.putExtra(
+                    PerfilPublicoActivity.EXTRA_CIDADE,
+                    atelie.getCidade()
+            );
+
+            intent.putExtra(
+                    PerfilPublicoActivity.EXTRA_ESTADO,
+                    atelie.getEstado()
+            );
+
+            intent.putExtra(
+                    PerfilPublicoActivity.EXTRA_ACEITA_VISITAS,
+                    atelie.isAceitaVisitas()
+            );
+
+            startActivity(intent);
+
+        });
+
+        binding.rvArtistas.setLayoutManager(
+                new LinearLayoutManager(
+                        this,
+                        LinearLayoutManager.HORIZONTAL,
+                        false
+                )
+        );
+
+        binding.rvArtistas.setAdapter(atelieAdapter);
+
+        carregarArtistas();
+    }
+    private void carregarArtistas() {
+
+        if (atelieAdapter == null) {
+            return;
+        }
+
+        final int versao = ++versaoBuscaArtistas;
+
+        String localizacao = getSharedPreferences(
+                PREFS_LOCALIZACAO,
+                MODE_PRIVATE
+        ).getString(CHAVE_CIDADE, null);
+
+        atelieAdapter.atualizarLista(null);
+
+        binding.rvArtistas.setVisibility(View.GONE);
+        binding.txtSemArtistas.setVisibility(View.VISIBLE);
+
+        if (localizacao == null || localizacao.trim().isEmpty()) {
+
+            binding.txtSubtituloArtistas.setText(
+                    "Descubra artistas da sua região."
+            );
+
+            binding.txtSemArtistas.setText(
+                    "Selecione uma localização para encontrar artistas."
+            );
+
+            return;
+        }
+
+        String[] partes = localizacao.split(", ", 2);
+
+        String cidade = partes[0].trim();
+
+        String estado = partes.length > 1
+                ? partes[1].trim()
+                : null;
+
+        binding.txtSubtituloArtistas.setText(
+                "Conheça os artistas de " + localizacao + "."
+        );
+
+        binding.txtSemArtistas.setText("Carregando artistas...");
+
+        AtelieRepositorio.listarPorLocalizacao(
+                cidade,
+                estado,
+                new AtelieRepositorio.Resultado<List<AteliePublicoResponse>>() {
+
+                    @Override
+                    public void sucesso(List<AteliePublicoResponse> atelies) {
+
+                        if (isFinishing() || isDestroyed()
+                                || versao != versaoBuscaArtistas) {
+                            return;
+                        }
+
+                        atelieAdapter.atualizarLista(atelies);
+
+                        boolean vazio = atelies.isEmpty();
+
+                        binding.rvArtistas.setVisibility(
+                                vazio ? View.GONE : View.VISIBLE
+                        );
+
+                        binding.txtSemArtistas.setVisibility(
+                                vazio ? View.VISIBLE : View.GONE
+                        );
+
+                        binding.txtSemArtistas.setText(
+                                "Ainda não encontramos artistas em "
+                                        + localizacao + "."
+                        );
+                    }
+
+                    @Override
+                    public void erro(String mensagem) {
+
+                        if (isFinishing() || isDestroyed()
+                                || versao != versaoBuscaArtistas) {
+                            return;
+                        }
+
+                        binding.rvArtistas.setVisibility(View.GONE);
+
+                        binding.txtSemArtistas.setVisibility(View.VISIBLE);
+
+                        binding.txtSemArtistas.setText(
+                                "Não foi possível carregar os artistas."
+                        );
+                    }
+                }
+        );
     }
 }

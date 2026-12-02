@@ -94,7 +94,17 @@ public class AgendarVisitaActivity extends AppCompatActivity {
         });
 
         String tituloObra = getIntent().getStringExtra(EXTRA_TITULO_OBRA);
-        binding.txtAtelie.setText(tituloObra == null ? "" : "Para conhecer de perto \"" + tituloObra + "\"");
+
+        if (tituloObra == null || tituloObra.trim().isEmpty()) {
+
+            binding.txtAtelie.setText("Agende uma visita ao ateliê");
+
+        } else {
+
+            binding.txtAtelie.setText(
+                    "Para conhecer de perto \"" + tituloObra + "\""
+            );
+        }
 
         // Legenda: o "12" de exemplo aparece riscado, igual aos dias indisponíveis
         binding.txtLegendaIndisponivel.setPaintFlags(

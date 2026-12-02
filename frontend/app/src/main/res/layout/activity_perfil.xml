@@ -245,6 +245,9 @@
                 android:id="@+id/menuFavoritas"
                 layout="@layout/item_menu_perfil" />
             <include
+                android:id="@+id/menuVisitas"
+                layout="@layout/item_menu_perfil" />
+            <include
                 android:id="@+id/menuNotificacoes"
                 layout="@layout/item_menu_perfil" />
             <include

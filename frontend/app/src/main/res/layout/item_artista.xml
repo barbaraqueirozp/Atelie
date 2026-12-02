@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/cardArtista"
+    android:layout_width="190dp"
+    android:layout_height="wrap_content"
+    android:layout_marginEnd="12dp"
+    app:cardBackgroundColor="@color/branco"
+    app:cardCornerRadius="24dp"
+    app:cardElevation="0dp"
+    app:strokeColor="@color/borda_clara"
+    app:strokeWidth="1dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center_horizontal"
+        android:padding="16dp">
+
+        <!-- Foto do artista -->
+
+        <ImageView
+            android:id="@+id/imgArtista"
+            android:layout_width="76dp"
+            android:layout_height="76dp"
+            android:background="@drawable/bg_avatar_artista"
+            android:src="@drawable/ic_artista_perfil"
+            android:padding="18dp"
+            android:contentDescription="Foto do artista"
+            app:tint="@color/texto_cinza" />
+
+        <!-- Nome do artista -->
+
+        <TextView
+            android:id="@+id/txtNomeArtista"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:text="Nome do artista"
+            android:textColor="@color/texto_escuro"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end" />
+
+        <!-- Nome do ateliê -->
+
+        <TextView
+            android:id="@+id/txtNomeAtelie"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center"
+            android:text="Nome do ateliê"
+            android:textColor="@color/texto_cinza"
+            android:textSize="13sp"
+            android:maxLines="1"
+            android:ellipsize="end" />
+
+        <!-- Especialidade -->
+
+        <TextView
+            android:id="@+id/txtEspecialidadeArtista"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_especialidade_artista"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp"
+            android:text="Fotografia"
+            android:textColor="@color/texto_cinza"
+            android:textSize="12sp"
+            android:maxLines="1"
+            android:ellipsize="end" />
+
+        <!-- Disponibilidade de visitas -->
+
+        <TextView
+            android:id="@+id/txtAceitaVisitas"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
+            android:text="✓ Aceita visitas"
+            android:textColor="#527456"
+            android:textSize="12sp" />
+
+        <!-- Botão de perfil -->
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnVerPerfilArtista"
+            style="@style/Atelie.Botao"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="12dp"
+            android:text="Ver perfil"
+            android:textAllCaps="false"
+            android:textColor="@color/branco"
+            android:textSize="13sp"
+            app:backgroundTint="@color/coral"
+            app:cornerRadius="24dp" />
+
+    </LinearLayout>
+
+</com.google.android.material.card.MaterialCardView>

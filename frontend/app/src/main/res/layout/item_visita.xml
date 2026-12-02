@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="14dp"
+    app:cardCornerRadius="18dp"
+    app:cardElevation="2dp"
+    app:cardBackgroundColor="#FFFFFF">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="18dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <TextView
+                android:id="@+id/txtNomeVisita"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Nome do visitante"
+                android:textSize="19sp"
+                android:textStyle="bold"
+                android:textColor="#261B16"/>
+
+            <TextView
+                android:id="@+id/txtStatusVisita"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="6dp"
+                android:text="Pendente"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:textColor="#946510"/>
+
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/txtNomeAtelie"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Nome do ateliê"
+            android:textSize="14sp"
+            android:textColor="#806650"/>
+
+        <TextView
+            android:id="@+id/txtDataVisita"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Data: 03/12/2026"
+            android:textSize="15sp"
+            android:textColor="#261B16"/>
+
+        <TextView
+            android:id="@+id/txtHoraVisita"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Horário: 13:00"
+            android:textSize="15sp"
+            android:textColor="#261B16"/>
+
+        <LinearLayout
+            android:id="@+id/grupoEndereco"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="#E9DDD0"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="Endereço do ateliê"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:textColor="#594337"/>
+
+            <TextView
+                android:id="@+id/txtEnderecoVisita"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:textSize="14sp"
+                android:textColor="#806650"/>
+
+            <Button
+                android:id="@+id/btnComoChegar"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="12dp"
+                android:text="Como chegar"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF"
+                android:backgroundTint="#594337"/>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/grupoAcoesArtista"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <Button
+                android:id="@+id/btnRecusar"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="6dp"
+                android:text="Recusar"
+                android:textAllCaps="false"
+                android:textColor="#A15C50"
+                android:backgroundTint="#F5E5E0"/>
+
+            <Button
+                android:id="@+id/btnConfirmar"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:layout_marginStart="6dp"
+                android:text="Confirmar"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF"
+                android:backgroundTint="#594337"/>
+
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btnCancelarVisita"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="16dp"
+            android:text="Cancelar visita"
+            android:textAllCaps="false"
+            android:textColor="#A15C50"
+            android:backgroundTint="#F5E5E0"
+            android:visibility="gone"/>
+
+    </LinearLayout>
+
+</androidx.cardview.widget.CardView>
