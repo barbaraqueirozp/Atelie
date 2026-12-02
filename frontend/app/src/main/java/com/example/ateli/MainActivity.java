@@ -38,8 +38,7 @@ public class MainActivity extends AppCompatActivity {
         binding.navAdicionar.setOnClickListener(v -> abrirPublicacao());
         binding.navFavoritos.setOnClickListener(v ->
                 Toast.makeText(this, "Favoritos em breve", Toast.LENGTH_SHORT).show());
-        binding.navPerfil.setOnClickListener(v ->
-                startActivity(new Intent(this, PerfilActivity.class)));
+        binding.navPerfil.setOnClickListener(v -> abrirPerfil());
     }
 
     private void abrirInicio() {
@@ -56,6 +55,14 @@ public class MainActivity extends AppCompatActivity {
         getSupportFragmentManager().beginTransaction()
                 .setReorderingAllowed(true)
                 .replace(R.id.fragmentContainer, ExplorarFragment.novo(categoria, busca, brasil))
+                .commit();
+    }
+
+    private void abrirPerfil() {
+        if (getSupportFragmentManager().findFragmentById(R.id.fragmentContainer) instanceof PerfilFragment) return;
+        getSupportFragmentManager().beginTransaction()
+                .setReorderingAllowed(true)
+                .replace(R.id.fragmentContainer, new PerfilFragment())
                 .commit();
     }
 
