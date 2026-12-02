@@ -27,6 +27,21 @@
             app:layout_constraintTop_toTopOf="parent"
             app:shapeAppearanceOverlay="@style/FormaImagemObra" />
 
+        <ImageButton
+            android:id="@+id/btnFavoritar"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/bg_btn_favoritar"
+            android:contentDescription="Adicionar aos favoritos"
+            android:padding="12dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_coracao_vazio"
+            android:elevation="2dp"
+            app:layout_constraintEnd_toEndOf="@id/imgObra"
+            app:layout_constraintTop_toTopOf="@id/imgObra" />
+
         <TextView
             android:id="@+id/txtTitulo"
             android:layout_width="0dp"

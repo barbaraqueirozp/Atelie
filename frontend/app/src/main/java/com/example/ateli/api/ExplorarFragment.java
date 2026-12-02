@@ -388,4 +388,30 @@ public class ExplorarFragment extends Fragment {
         binding = null;
         super.onDestroyView();
     }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (binding == null) return;
+
+        FavoritosEstado.carregar(requireContext(), new FavoritosEstado.Resultado() {
+            @Override
+            public void sucesso() {
+                atualizarCoracoes();
+            }
+
+            @Override
+            public void erro(String mensagem) {
+                if (binding == null || !isAdded()) return;
+                atualizarCoracoes();
+                Toast.makeText(requireContext(), mensagem, Toast.LENGTH_SHORT).show();
+            }
+        });
+        atualizarCoracoes();
+    }
+
+    private void atualizarCoracoes() {
+        if (binding == null || !isAdded()) return;
+        if (adapter != null) adapter.notifyDataSetChanged();
+    }
 }

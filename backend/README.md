@@ -138,3 +138,39 @@ Cada desenvolvedor deverá cadastrar suas próprias contas e obras para realizar
 As imagens publicadas são armazenadas localmente na pasta `uploads/`, que não é versionada pelo Git.
 
 A comunicação HTTP é destinada ao ambiente local de desenvolvimento. Para produção, deverá ser utilizado HTTPS.
+
+## Atualização do banco de dados — Sistema de favoritos
+
+O sistema de favoritos utiliza o PostgreSQL para armazenar as obras favoritas de cada usuário, garantindo a persistência dos dados e a sincronização entre as telas do aplicativo.
+
+### Para quem já possui o banco Atelie
+
+Não é necessário excluir ou recriar o banco de dados.
+
+1. Abra o DBeaver.
+2. Conecte-se ao banco Atelie.
+3. Abra o arquivo `database/migrations/001_favoritos.sql`.
+4. Execute todo o script SQL.
+5. Reinicie a API.
+
+A migration cria a tabela `favorito` e seus relacionamentos, preservando os dados existentes.
+
+Caso a tabela já exista com a estrutura correta, o script poderá ser executado novamente.
+
+### Para novas instalações
+
+Siga as instruções de configuração inicial deste README e utilize o arquivo `database/schema.sql` atualizado.
+
+A tabela de favoritos já está incluída na estrutura completa do banco. Não é necessário executar a migration separadamente.
+
+### Endpoints de favoritos
+
+| Método | Endpoint | Funcionalidade |
+|---|---|---|
+| GET | `/favoritos` | Listar favoritos do usuário autenticado |
+| PUT | `/favoritos/{idObra}` | Adicionar uma obra aos favoritos |
+| DELETE | `/favoritos/{idObra}` | Remover uma obra dos favoritos |
+
+Todos os endpoints exigem autenticação JWT.
+
+Os favoritos são vinculados ao usuário autenticado e armazenados individualmente no banco de dados.

@@ -92,6 +92,23 @@ public class SegurancaConfig {
                     "/minhas-visitas/{idVisita}/cancelar"
                 ).authenticated()
 
+                // SISTEMA DE FAVORITOS
+
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/favoritos"
+                ).authenticated()
+
+                .requestMatchers(
+                    HttpMethod.PUT,
+                    "/favoritos/{idObra}"
+                ).authenticated()
+
+                .requestMatchers(
+                    HttpMethod.DELETE,
+                    "/favoritos/{idObra}"
+                ).authenticated()
+
                 // Bloqueia todas as demais rotas
                 .anyRequest().denyAll()
             )
