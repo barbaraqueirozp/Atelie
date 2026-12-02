@@ -296,6 +296,16 @@
                     android:textSize="15sp" />
             </LinearLayout>
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnGerenciarObras"
+                style="@style/Atelie.Botao"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="12dp"
+                android:text="Gerenciar minhas obras"
+                android:textAllCaps="false"
+                app:backgroundTint="@color/coral_botao" />
+
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rvMinhasObras"
                 android:layout_width="match_parent"

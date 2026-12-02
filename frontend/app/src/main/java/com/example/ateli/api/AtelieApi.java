@@ -1,65 +1,113 @@
+
 package com.example.ateli.api;
 
 import com.example.ateli.Obra;
 
 import java.util.List;
+import java.util.Map;
+
+import okhttp3.MultipartBody;
+import okhttp3.RequestBody;
 
 import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.GET;
 import retrofit2.http.POST;
-import retrofit2.http.Path;
-import retrofit2.http.Query;
-import okhttp3.MultipartBody;
-import okhttp3.RequestBody;
-import retrofit2.http.Multipart;
-import retrofit2.http.Part;
 import retrofit2.http.PUT;
 import retrofit2.http.PATCH;
-import java.util.Map;
-import java.util.List;
 import retrofit2.http.DELETE;
+import retrofit2.http.Path;
+import retrofit2.http.Query;
+import retrofit2.http.Multipart;
+import retrofit2.http.Part;
 
 public interface AtelieApi {
+
+    // PUBLICAÇÃO DE OBRAS
+
     @Multipart
     @POST("obras")
     Call<PublicarObraResponse> publicarObra(
-        @Part("idVendedor") RequestBody idVendedor,
-        @Part("titulo") RequestBody titulo,
-        @Part("descricao") RequestBody descricao,
-        @Part("tecnica") RequestBody tecnica,
-        @Part("preco") RequestBody preco,
-        @Part("dimensoes") RequestBody dimensoes,
-        @Part MultipartBody.Part foto
-);
+            @Part("idVendedor") RequestBody idVendedor,
+            @Part("titulo") RequestBody titulo,
+            @Part("descricao") RequestBody descricao,
+            @Part("tecnica") RequestBody tecnica,
+            @Part("preco") RequestBody preco,
+            @Part("dimensoes") RequestBody dimensoes,
+            @Part MultipartBody.Part foto
+    );
+
+    // CADASTRO E LOGIN
+
     @POST("usuarios")
     Call<UsuarioResponse> cadastrar(@Body CadastroRequest dados);
 
     @POST("login")
     Call<UsuarioResponse> login(@Body LoginRequest dados);
 
-    /** categoria pode ser null para trazer todas. */
-    @GET("obras")
-    Call<List<Obra>> listarObras(@Query("categoria") String categoria);
+    // CONSULTA PÚBLICA DE OBRAS
 
-    /** Obras à venda de um artista (tela de perfil). */
     @GET("obras")
-    Call<List<Obra>> listarObrasDoVendedor(@Query("vendedor") int idVendedor);
+    Call<List<Obra>> listarObras(
+            @Query("categoria") String categoria
+    );
 
-    @GET("usuarios/{id}/perfil")
-    Call<PerfilResponse> buscarPerfil(@Path("id") int idUsuario);
+    @GET("obras")
+    Call<List<Obra>> listarObrasDoVendedor(
+            @Query("vendedor") int idVendedor
+    );
 
     @GET("obras/{id}")
     Call<Obra> buscarObra(@Path("id") int id);
 
+    // GERENCIAMENTO DE OBRAS
+
+    @GET("minhas-obras")
+    Call<List<Obra>> listarMinhasObras();
+
+    @Multipart
+    @PUT("obras/{id}")
+    Call<Map<String, Object>> editarObra(
+            @Path("id") int idObra,
+            @Part("titulo") RequestBody titulo,
+            @Part("descricao") RequestBody descricao,
+            @Part("tecnica") RequestBody tecnica,
+            @Part("preco") RequestBody preco,
+            @Part("dimensoes") RequestBody dimensoes,
+            @Part MultipartBody.Part foto
+    );
+
+    @DELETE("obras/{id}")
+    Call<Map<String, Object>> excluirObra(
+            @Path("id") int idObra
+    );
+
+    // PERFIL E ATELIÊ
+
+    @GET("usuarios/{id}/perfil")
+    Call<PerfilResponse> buscarPerfil(
+            @Path("id") int idUsuario
+    );
+
     @GET("usuarios/{id}/atelie")
-    Call<AtelieDados> buscarAtelie(@Path("id") int idUsuario);
+    Call<AtelieDados> buscarAtelie(
+            @Path("id") int idUsuario
+    );
 
     @PUT("usuarios/{id}/atelie")
     Call<AtelieDados> salvarAtelie(
             @Path("id") int idUsuario,
             @Body AtelieDados dados
     );
+
+    @GET("atelies")
+    Call<List<AteliePublicoResponse>> listarAtelies(
+            @Query("cidade") String cidade,
+            @Query("estado") String estado,
+            @Query("especialidade") String especialidade
+    );
+
+    // AGENDAMENTO DE VISITAS
 
     @GET("usuarios/{id}/atelie/agenda")
     Call<AgendaResponse> buscarAgenda(
@@ -73,24 +121,15 @@ public interface AtelieApi {
             @Path("id") int idArtista,
             @Body VisitaRequest pedido
     );
-    /** Busca pública de artistas e ateliês. */
-    @GET("atelies")
-    Call<List<AteliePublicoResponse>> listarAtelies(
-            @Query("cidade") String cidade,
-            @Query("estado") String estado,
-            @Query("especialidade") String especialidade
-    );
-    // Listar visitas recebidas pelo artista
+
     @GET("usuarios/{id}/atelie/visitas")
     Call<List<VisitaResponse>> listarVisitasRecebidas(
             @Path("id") int idArtista
     );
 
-    // Listar visitas realizadas pelo usuário
     @GET("minhas-visitas")
     Call<List<VisitaResponse>> listarMinhasVisitas();
 
-    // Confirmar ou recusar visita
     @PATCH("usuarios/{id}/atelie/visitas/{idVisita}/status")
     Call<VisitaResponse> alterarStatusVisita(
             @Path("id") int idArtista,
@@ -98,7 +137,6 @@ public interface AtelieApi {
             @Body Map<String, String> dados
     );
 
-    // Cancelar visita
     @PATCH("minhas-visitas/{idVisita}/cancelar")
     Call<VisitaResponse> cancelarVisita(
             @Path("idVisita") int idVisita

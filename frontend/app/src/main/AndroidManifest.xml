@@ -71,6 +71,9 @@
         <activity
             android:name=".VisitasActivity"
             android:exported="false" />
+        <activity
+            android:name=".MinhasObrasActivity"
+            android:exported="false" />
     </application>
 
 </manifest>
