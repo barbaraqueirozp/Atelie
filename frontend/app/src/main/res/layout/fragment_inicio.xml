@@ -1,0 +1,424 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/fundo_creme">
+
+    <ScrollView
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:fillViewport="true"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="20dp"
+            android:paddingBottom="24dp">
+
+            <!-- Guias de margem lateral (telas responsivas) -->
+            <androidx.constraintlayout.widget.Guideline
+                android:id="@+id/guiaInicio"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                app:layout_constraintGuide_begin="@dimen/margem_tela" />
+
+            <androidx.constraintlayout.widget.Guideline
+                android:id="@+id/guiaFim"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                app:layout_constraintGuide_end="@dimen/margem_tela" />
+
+            <!-- ================= CABEÇALHO ================= -->
+
+            <TextView
+                android:id="@+id/logo"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_logo"
+                android:gravity="center"
+                android:text="●"
+                android:textColor="@color/fundo_creme"
+                android:textSize="23sp"
+                app:layout_constraintStart_toStartOf="@id/guiaInicio"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <TextView
+                android:id="@+id/txtNomeApp"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:text="@string/app_name"
+                android:textColor="@color/texto_escuro"
+                android:textSize="24sp"
+                android:textStyle="bold"
+                app:layout_constraintBottom_toTopOf="@id/txtSlogan"
+                app:layout_constraintEnd_toStartOf="@id/btnBusca"
+                app:layout_constraintStart_toEndOf="@id/logo"
+                app:layout_constraintTop_toTopOf="@id/logo"
+                app:layout_constraintVertical_chainStyle="packed" />
+
+            <TextView
+                android:id="@+id/txtSlogan"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:text="mercado de arte"
+                android:textColor="@color/texto_cinza"
+                android:textSize="14sp"
+                app:layout_constraintBottom_toBottomOf="@id/logo"
+                app:layout_constraintEnd_toEndOf="@id/txtNomeApp"
+                app:layout_constraintStart_toStartOf="@id/txtNomeApp"
+                app:layout_constraintTop_toBottomOf="@id/txtNomeApp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnBusca"
+                style="@style/Atelie.BotaoIcone"
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:layout_marginEnd="10dp"
+                android:contentDescription="Buscar obras"
+                android:text="⌕"
+                android:textColor="@color/texto_escuro"
+                android:textSize="26sp"
+                app:backgroundTint="@color/branco"
+                app:layout_constraintBottom_toBottomOf="@id/logo"
+                app:layout_constraintEnd_toStartOf="@id/btnArte"
+                app:layout_constraintTop_toTopOf="@id/logo"
+                app:strokeColor="@color/borda_clara"
+                app:strokeWidth="2dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnArte"
+                style="@style/Atelie.BotaoIcone"
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:contentDescription="Explorar arte"
+                android:text="✿"
+                android:textColor="@color/branco"
+                android:textSize="24sp"
+                app:backgroundTint="@color/roxo"
+                app:layout_constraintBottom_toBottomOf="@id/logo"
+                app:layout_constraintEnd_toEndOf="@id/guiaFim"
+                app:layout_constraintTop_toTopOf="@id/logo" />
+
+            <!-- Saudação com o nome recebido do Login via Intent -->
+            <TextView
+                android:id="@+id/txtSaudacao"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="Olá!"
+                android:textColor="@color/texto_escuro"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                app:layout_constraintEnd_toEndOf="@id/guiaFim"
+                app:layout_constraintStart_toStartOf="@id/guiaInicio"
+                app:layout_constraintTop_toBottomOf="@id/logo" />
+
+            <!-- ================= LOCALIZAÇÃO, BUSCA E FILTROS ================= -->
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnLocalizacao"
+                style="@style/Atelie.BotaoIcone"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:layout_marginTop="16dp"
+                android:paddingStart="18dp"
+                android:paddingEnd="18dp"
+                android:text="⌖  Artistas próximos  ▾"
+                android:textAllCaps="false"
+                android:textColor="@color/texto_escuro"
+                android:textSize="16sp"
+                app:backgroundTint="@color/branco"
+                app:layout_constraintStart_toStartOf="@id/guiaInicio"
+                app:layout_constraintTop_toBottomOf="@id/txtSaudacao" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilBusca"
+                style="@style/Atelie.Campo"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:layout_marginEnd="10dp"
+                android:hint="Pesquisar artista ou obra"
+                app:boxBackgroundColor="@color/branco"
+                app:layout_constraintEnd_toStartOf="@id/btnFiltros"
+                app:layout_constraintStart_toStartOf="@id/guiaInicio"
+                app:layout_constraintTop_toBottomOf="@id/btnLocalizacao">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/campoBusca"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="text"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="12dp"
+                    android:singleLine="true"
+                    android:textColor="@color/texto_escuro"
+                    android:textSize="15sp" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnFiltros"
+                style="@style/Atelie.BotaoIcone"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:contentDescription="Abrir filtros"
+                android:text="☷"
+                android:textColor="@color/branco"
+                android:textSize="24sp"
+                app:backgroundTint="@color/texto_escuro"
+                app:layout_constraintBottom_toBottomOf="@id/tilBusca"
+                app:layout_constraintEnd_toEndOf="@id/guiaFim"
+                app:layout_constraintTop_toTopOf="@id/tilBusca" />
+
+            <!-- ================= BANNER ================= -->
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardBanner"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="22dp"
+                app:cardBackgroundColor="@color/coral"
+                app:cardCornerRadius="28dp"
+                app:cardElevation="0dp"
+                app:layout_constraintEnd_toEndOf="@id/guiaFim"
+                app:layout_constraintStart_toStartOf="@id/guiaInicio"
+                app:layout_constraintTop_toBottomOf="@id/tilBusca"
+                app:strokeWidth="0dp">
+
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="22dp">
+
+                    <TextView
+                        android:id="@+id/txtBannerTitulo"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-black"
+                        android:lineSpacingExtra="-5dp"
+                        android:text="Arte que&#10;você leva&#10;para casa."
+                        android:textColor="@color/texto_escuro"
+                        android:textSize="38sp"
+                        android:textStyle="bold"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                    <TextView
+                        android:id="@+id/txtBannerTexto"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:text="Colecione peças originais direto dos ateliês de todo o Brasil."
+                        android:textColor="@color/marrom_banner"
+                        android:textSize="17sp"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/txtBannerTitulo" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnExplorar"
+                        style="@style/Atelie.Botao"
+                        android:layout_width="0dp"
+                        android:layout_height="56dp"
+                        android:layout_marginTop="22dp"
+                        android:text="Explorar obras"
+                        android:textColor="@color/fundo_creme"
+                        app:backgroundTint="@color/texto_escuro"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/txtBannerTexto" />
+
+                </androidx.constraintlayout.widget.ConstraintLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- ================= ARTISTAS PRÓXIMOS ================= -->
+
+            <LinearLayout
+                android:id="@+id/secaoArtistas"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:orientation="vertical"
+                app:layout_constraintStart_toStartOf="@id/guiaInicio"
+                app:layout_constraintEnd_toEndOf="@id/guiaFim"
+                app:layout_constraintTop_toBottomOf="@id/cardBanner">
+
+                <TextView
+                    android:id="@+id/txtArtistasProximos"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Artistas próximos"
+                    android:textColor="@color/texto_escuro"
+                    android:textSize="23sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/txtSubtituloArtistas"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Conheça os artistas da sua região."
+                    android:textColor="@color/texto_cinza"
+                    android:textSize="14sp" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvArtistas"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:clipToPadding="false"
+                    android:nestedScrollingEnabled="false"
+                    android:orientation="horizontal"
+                    android:visibility="gone"
+                    app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+
+                <TextView
+                    android:id="@+id/txtSemArtistas"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:gravity="center"
+                    android:padding="16dp"
+                    android:text="Ainda não encontramos artistas nesta cidade."
+                    android:textColor="@color/texto_cinza"
+                    android:textSize="14sp"
+                    android:visibility="gone" />
+
+            </LinearLayout>
+
+            <!-- ================= OBRAS EM DESTAQUE ================= -->
+
+            <TextView
+                android:id="@+id/txtDestaques"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:text="Obras em destaque"
+                android:textColor="@color/texto_escuro"
+                android:textSize="23sp"
+                android:textStyle="bold"
+                app:layout_constraintEnd_toStartOf="@id/btnVerTudo"
+                app:layout_constraintStart_toStartOf="@id/guiaInicio"
+                app:layout_constraintTop_toBottomOf="@id/secaoArtistas" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnVerTudo"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Ver tudo"
+                android:textAllCaps="false"
+                android:textColor="@color/coral"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                app:layout_constraintBaseline_toBaselineOf="@id/txtDestaques"
+                app:layout_constraintEnd_toEndOf="@id/guiaFim" />
+
+            <!-- Lista horizontal com RecyclerView -->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvDestaques"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:clipToPadding="false"
+                android:orientation="horizontal"
+                android:paddingStart="18dp"
+                android:paddingEnd="18dp"
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/txtDestaques" />
+
+            <!-- Estado vazio: nenhuma obra na localização -->
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardSemObras"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:visibility="gone"
+                app:cardBackgroundColor="@color/branco"
+                app:cardCornerRadius="24dp"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/borda_clara"
+                app:strokeWidth="1dp"
+                app:layout_constraintStart_toStartOf="@id/guiaInicio"
+                app:layout_constraintEnd_toEndOf="@id/guiaFim"
+                app:layout_constraintTop_toBottomOf="@id/txtDestaques">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:padding="24dp">
+
+                    <ImageView
+                        android:layout_width="64dp"
+                        android:layout_height="64dp"
+                        android:src="@drawable/ic_sem_obras"
+                        android:contentDescription="Nenhuma obra disponível"
+                        app:tint="@color/texto_cinza" />
+
+                    <TextView
+                        android:id="@+id/txtSemObrasTitulo"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:gravity="center"
+                        android:text="A arte ainda não chegou por aqui"
+                        android:textColor="@color/texto_escuro"
+                        android:textSize="20sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/txtSemObrasDescricao"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:gravity="center"
+                        android:text="Ainda não encontramos obras disponíveis nesta cidade. Que tal descobrir artistas de outras regiões?"
+                        android:textColor="@color/texto_cinza"
+                        android:textSize="14sp"
+                        android:lineSpacingExtra="4dp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnExplorarBrasil"
+                        style="@style/Atelie.Botao"
+                        android:layout_width="match_parent"
+                        android:layout_height="56dp"
+                        android:layout_marginTop="22dp"
+                        android:text="Explorar todo o Brasil"
+                        android:textAllCaps="false"
+                        android:textColor="@color/fundo_creme"
+                        app:backgroundTint="@color/texto_escuro"
+                        app:cornerRadius="28dp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnOutraLocalizacao"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Escolher outra localização"
+                        android:textAllCaps="false"
+                        android:textColor="@color/coral" />
+
+                </LinearLayout>
+
+            </com.google.android.material.card.MaterialCardView>
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </ScrollView>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

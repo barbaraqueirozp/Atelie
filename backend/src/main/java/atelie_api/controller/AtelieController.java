@@ -15,6 +15,8 @@ import java.time.format.DateTimeParseException;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 
 @RestController
 @RequestMapping("/usuarios/{id}/atelie")
@@ -32,8 +34,13 @@ public class AtelieController {
 
     /** GET /usuarios/{id}/atelie — dados do ateliê (ou o endereço do usuário, se ainda não existir). */
     @GetMapping
-    public AtelieDados buscar(@PathVariable Integer id) {
-        Usuario u = buscarUsuario(id);
+    public AtelieDados buscar(
+        @PathVariable Integer id,
+        @AuthenticationPrincipal Jwt jwt
+) {
+    verificarProprietario(id, jwt);
+
+    Usuario u = buscarUsuario(id);
         return atelies.findByIdUsuario(id)
                 .map(a -> new AtelieDados(true, a.getNome(), a.getEspecialidade(), a.getCep(),
                         a.getLogradouro(), a.getNumero(), a.getComplemento(), a.getBairro(),
@@ -45,11 +52,16 @@ public class AtelieController {
     }
 
     /** PUT /usuarios/{id}/atelie — cria ou atualiza o ateliê e transforma a conta em vendedor. */
-    @PutMapping
+   @PutMapping
     @Transactional
-    public AtelieDados salvar(@PathVariable Integer id, @RequestBody AtelieDados dados) {
-        Usuario u = buscarUsuario(id);
+        public AtelieDados salvar(
+            @PathVariable Integer id,
+            @RequestBody AtelieDados dados,
+            @AuthenticationPrincipal Jwt jwt
+) {
+    verificarProprietario(id, jwt);
 
+    Usuario u = buscarUsuario(id);
         if (dados.nome() == null || dados.nome().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Informe o nome do ateliê");
         }
@@ -98,8 +110,24 @@ public class AtelieController {
             u.setTipoConta("vendedor");
             usuarios.save(u);
         }
-        return buscar(id);
+        return buscar(id, jwt);
     }
+    private void verificarProprietario(Integer id, Jwt jwt) {
+
+    if (jwt == null) {
+        throw new ResponseStatusException(
+                HttpStatus.UNAUTHORIZED,
+                "Autenticação necessária"
+        );
+    }
+
+    if (!id.toString().equals(jwt.getSubject())) {
+        throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "Você não tem permissão para acessar este ateliê"
+        );
+    }
+}
 
     private Usuario buscarUsuario(Integer id) {
         return usuarios.findById(id).orElseThrow(() ->

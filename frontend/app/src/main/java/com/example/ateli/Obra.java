@@ -7,10 +7,6 @@ import com.example.ateli.api.ApiClient;
 import java.text.NumberFormat;
 import java.util.Locale;
 
-/**
- * Modelo de uma obra de arte, preenchido automaticamente (Gson)
- * com o JSON de GET /obras. Os nomes dos campos são os mesmos do JSON.
- */
 public class Obra {
 
     private int idObra;
@@ -19,7 +15,9 @@ public class Obra {
     private String tecnica;
     private double preco;
     private String descricao;
-    private String imagemCapa;   // ex.: "/imagens/brisa_tropical.jpeg" ou null
+    private String imagemCapa;
+    private String cidade;
+    private String estado;
 
     public int getId() { return idObra; }
     public String getTitulo() { return titulo; }
@@ -27,8 +25,14 @@ public class Obra {
     public String getCategoria() { return tecnica; }
     public double getPreco() { return preco; }
     public String getDescricao() { return descricao; }
+    public String getCidade() {
+        return cidade;
+    }
 
-    /** URL completa da imagem de capa, ou null se a obra não tiver foto. */
+    public String getEstado() {
+        return estado;
+    }
+
     public String getImagemUrl() { return ApiClient.urlCompleta(imagemCapa); }
 
     /** Cor de fundo usada enquanto não há foto (alterna entre duas). */

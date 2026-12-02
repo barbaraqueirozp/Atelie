@@ -15,7 +15,9 @@ import okhttp3.RequestBody;
 import retrofit2.http.Multipart;
 import retrofit2.http.Part;
 import retrofit2.http.PUT;
-/** Endpoints da API Spring Boot (atelie-api). */
+import retrofit2.http.PATCH;
+import java.util.Map;
+import java.util.List;
 public interface AtelieApi {
     @Multipart
     @POST("obras")
@@ -68,5 +70,35 @@ public interface AtelieApi {
     Call<VisitaResponse> agendarVisita(
             @Path("id") int idArtista,
             @Body VisitaRequest pedido
+    );
+    /** Busca pública de artistas e ateliês. */
+    @GET("atelies")
+    Call<List<AteliePublicoResponse>> listarAtelies(
+            @Query("cidade") String cidade,
+            @Query("estado") String estado,
+            @Query("especialidade") String especialidade
+    );
+    // Listar visitas recebidas pelo artista
+    @GET("usuarios/{id}/atelie/visitas")
+    Call<List<VisitaResponse>> listarVisitasRecebidas(
+            @Path("id") int idArtista
+    );
+
+    // Listar visitas realizadas pelo usuário
+    @GET("minhas-visitas")
+    Call<List<VisitaResponse>> listarMinhasVisitas();
+
+    // Confirmar ou recusar visita
+    @PATCH("usuarios/{id}/atelie/visitas/{idVisita}/status")
+    Call<VisitaResponse> alterarStatusVisita(
+            @Path("id") int idArtista,
+            @Path("idVisita") int idVisita,
+            @Body Map<String, String> dados
+    );
+
+    // Cancelar visita
+    @PATCH("minhas-visitas/{idVisita}/cancelar")
+    Call<VisitaResponse> cancelarVisita(
+            @Path("idVisita") int idVisita
     );
 }

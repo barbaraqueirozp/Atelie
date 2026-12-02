@@ -1,16 +1,105 @@
+
 package atelie_api.config;
+
+import jakarta.servlet.DispatcherType;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
 
-/** Disponibiliza o BCrypt para gerar e conferir o hash das senhas. */
 @Configuration
 public class SegurancaConfig {
 
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
+    }
+
+    @Bean
+    public SecurityFilterChain securityFilterChain(
+            HttpSecurity http
+    ) throws Exception {
+
+        http
+            .csrf(AbstractHttpConfigurer::disable)
+
+            .sessionManagement(session -> session
+                .sessionCreationPolicy(
+                    SessionCreationPolicy.STATELESS
+                )
+            )
+
+            .formLogin(AbstractHttpConfigurer::disable)
+
+            .httpBasic(AbstractHttpConfigurer::disable)
+
+            .authorizeHttpRequests(auth -> auth
+
+                // Permite o processamento interno de erros
+                .dispatcherTypeMatchers(
+                    DispatcherType.ERROR
+                ).permitAll()
+
+                // ROTAS PUBLICAS
+
+                .requestMatchers(
+                    HttpMethod.POST,
+                    "/login",
+                    "/usuarios"
+                ).permitAll()
+
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/obras",
+                    "/obras/{id}",
+                    "/atelies",
+                    "/uploads/**",
+                    "/localizacao/cidade",
+                    "/usuarios/{id}/atelie/agenda"
+                ).permitAll()
+
+                // ROTAS PRIVADAS
+
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/usuarios/{id}/perfil",
+                    "/usuarios/{id}/atelie",
+                    "/usuarios/{id}/atelie/visitas",
+                    "/minhas-visitas"
+                ).authenticated()
+
+                .requestMatchers(
+                    HttpMethod.PUT,
+                    "/usuarios/{id}/atelie"
+                ).authenticated()
+
+                .requestMatchers(
+                    HttpMethod.POST,
+                    "/obras",
+                    "/usuarios/{id}/atelie/visitas"
+                ).authenticated()
+
+                .requestMatchers(
+                    HttpMethod.PATCH,
+                    "/usuarios/{id}/atelie/visitas/{idVisita}/status",
+                    "/minhas-visitas/{idVisita}/cancelar"
+                ).authenticated()
+
+                // Bloqueia todas as demais rotas
+                .anyRequest().denyAll()
+            )
+
+            .oauth2ResourceServer(oauth2 -> oauth2
+                .jwt(Customizer.withDefaults())
+            );
+
+        return http.build();
     }
 }

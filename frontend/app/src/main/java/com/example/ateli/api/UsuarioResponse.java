@@ -1,7 +1,8 @@
 package com.example.ateli.api;
 
-/** Resposta da API no cadastro e no login (nunca contém a senha). */
+/** Resposta da API no cadastro e no login. */
 public class UsuarioResponse {
+
     public int idUsuario;
     public String nomeCompleto;
     public String email;
@@ -9,4 +10,5 @@ public class UsuarioResponse {
     public String estado;
     public String tipoConta;
     public boolean temAtelie;
+    public String token;
 }

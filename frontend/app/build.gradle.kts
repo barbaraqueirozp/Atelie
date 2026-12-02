@@ -46,6 +46,7 @@ dependencies {
     implementation(libs.material)
     implementation(libs.recyclerview)
     implementation("com.google.android.gms:play-services-location:21.3.0")
+    implementation("androidx.fragment:fragment:1.8.9")
 
     // Comunicação com a API (HTTP + JSON)
     implementation("com.squareup.retrofit2:retrofit:2.11.0")

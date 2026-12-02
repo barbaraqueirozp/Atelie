@@ -1,29 +1,40 @@
 package atelie_api.controller;
 
-import atelie_api.dto.AgendaResponse;
-import atelie_api.dto.VisitaRequest;
-import atelie_api.model.Atelie;
-import atelie_api.repository.AtelieRepository;
-import atelie_api.repository.UsuarioRepository;
-import org.springframework.dao.DuplicateKeyException;
-import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
-
 import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
-/**
- * Agenda e agendamento de visitas ao ateliê de um artista.
- *   GET  /usuarios/{idArtista}/atelie/agenda?inicio=2026-11-01&dias=30
- *   POST /usuarios/{idArtista}/atelie/visitas
- * Cada visita dura 1 hora.
- */
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
+
+import atelie_api.dto.AgendaResponse;
+import atelie_api.dto.VisitaRequest;
+import atelie_api.model.Atelie;
+import atelie_api.repository.AtelieRepository;
+import atelie_api.repository.UsuarioRepository;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import atelie_api.dto.VisitaResponse;
+import org.springframework.web.bind.annotation.PatchMapping;
+
+
 @RestController
 @RequestMapping("/usuarios/{idArtista}/atelie")
 public class VisitaController {
@@ -74,23 +85,78 @@ public class VisitaController {
     }
 
     @PostMapping("/visitas")
-    @ResponseStatus(HttpStatus.CREATED)
-    public Map<String, Object> agendar(@PathVariable Integer idArtista, @RequestBody VisitaRequest req) {
-        Atelie a = buscarAtelie(idArtista);
+@ResponseStatus(HttpStatus.CREATED)
+public Map<String, Object> agendar(
+        @PathVariable Integer idArtista,
+        @RequestBody VisitaRequest req,
+        @AuthenticationPrincipal Jwt jwt
+) {
 
-        if (req.idVisitante() == null || !usuarios.existsById(req.idVisitante())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Visitante inválido");
-        }
-        if (req.idVisitante().equals(idArtista)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Você não pode agendar visita no seu próprio ateliê");
-        }
-        if (!a.isAceitaVisitas()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Este ateliê não está recebendo visitas");
-        }
+    // Verifica se existe autenticação
+    if (jwt == null) {
+        throw new ResponseStatusException(
+                HttpStatus.UNAUTHORIZED,
+                "Autenticação necessária"
+        );
+    }
 
-        LocalDateTime quando;
+    // Obtém a identidade do visitante pelo JWT
+    Integer idVisitante;
+
+    try {
+        idVisitante = Integer.valueOf(jwt.getSubject());
+    } catch (NumberFormatException e) {
+        throw new ResponseStatusException(
+                HttpStatus.UNAUTHORIZED,
+                "Identidade inválida"
+        );
+    }
+
+    // Impede agendamentos em nome de terceiros
+    if (req.idVisitante() != null
+            && !req.idVisitante().equals(idVisitante)) {
+
+        throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "Você não pode agendar visitas em nome de outro usuário"
+        );
+    }
+
+    // Verifica se o visitante existe
+    var visitante = usuarios.findById(idVisitante)
+            .orElseThrow(() -> new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Usuário não encontrado"
+            ));
+
+    // Verifica se a conta está ativa
+    if (!"ativo".equals(visitante.getStatus())) {
+        throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "Conta indisponível para agendamento"
+        );
+    }
+
+    // Impede agendamento no próprio ateliê
+    if (idVisitante.equals(idArtista)) {
+        throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Você não pode agendar visita no seu próprio ateliê"
+        );
+    }
+
+    Atelie a = buscarAtelie(idArtista);
+
+if (!a.isAceitaVisitas()) {
+    throw new ResponseStatusException(
+            HttpStatus.CONFLICT,
+            "Este ateliê não está recebendo visitas"
+    );
+}
+
+LocalDateTime quando;
         try {
-            quando = LocalDateTime.parse(req.dataHora()).withMinute(0).withSecond(0).withNano(0);
+            quando = LocalDateTime.parse(req.dataHora());
         } catch (DateTimeParseException | NullPointerException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Data e hora inválidas");
         }
@@ -105,13 +171,153 @@ public class VisitaController {
                     INSERT INTO public.visita (id_atelie, id_visitante, data_hora)
                     VALUES (?, ?, ?)
                     RETURNING id_visita
-                    """, Integer.class, a.getIdAtelie(), req.idVisitante(), Timestamp.valueOf(quando));
+                    """, Integer.class, a.getIdAtelie(), idVisitante, Timestamp.valueOf(quando));
             return Map.of("idVisita", idVisita, "dataHora", quando.toString(), "status", "pendente");
         } catch (DuplicateKeyException e) {
             // Outra pessoa reservou este horário um instante antes
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Este horário acabou de ser reservado. Escolha outro.");
         }
     }
+
+    @GetMapping("/visitas")
+public List<VisitaResponse> listarVisitasRecebidas(
+        @PathVariable Integer idArtista,
+        @AuthenticationPrincipal Jwt jwt
+) {
+
+    if (jwt == null) {
+        throw new ResponseStatusException(
+                HttpStatus.UNAUTHORIZED,
+                "Autenticação necessária"
+        );
+    }
+
+    if (!idArtista.toString().equals(jwt.getSubject())) {
+        throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "Você não pode acessar visitas de outro artista"
+        );
+    }
+
+    var artista = usuarios.findById(idArtista)
+            .orElseThrow(() -> new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Artista não encontrado"
+            ));
+
+    if (!"ativo".equals(artista.getStatus())) {
+        throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "Conta indisponível"
+        );
+    }
+
+    Atelie a = buscarAtelie(idArtista);
+
+    return jdbc.query("""
+            SELECT v.id_visita,
+                   v.id_atelie,
+                   v.id_visitante,
+                   u.nome_completo AS nome_visitante,
+                   v.data_hora,
+                   v.status
+            FROM public.visita v
+            JOIN public.usuario u
+                ON u.id_usuario = v.id_visitante
+            WHERE v.id_atelie = ?
+            ORDER BY
+                CASE WHEN v.status = 'pendente'
+                     THEN 0 ELSE 1 END,
+                v.data_hora ASC
+            """,
+            (rs, n) -> new VisitaResponse(
+                    rs.getInt("id_visita"),
+                    rs.getInt("id_atelie"),
+                    idArtista,
+                    rs.getInt("id_visitante"),
+                    rs.getString("nome_visitante"),
+                    a.getNome(),
+                    rs.getTimestamp("data_hora")
+                            .toLocalDateTime().toString(),
+                    rs.getString("status")
+            ),
+            a.getIdAtelie()
+    );
+}
+    @PatchMapping("/visitas/{idVisita}/status")
+public Map<String, Object> alterarStatusVisita(
+        @PathVariable Integer idArtista,
+        @PathVariable Integer idVisita,
+        @RequestBody Map<String, String> dados,
+        @AuthenticationPrincipal Jwt jwt
+) {
+
+    if (jwt == null) {
+        throw new ResponseStatusException(
+                HttpStatus.UNAUTHORIZED,
+                "Autenticação necessária"
+        );
+    }
+
+    if (!idArtista.toString().equals(jwt.getSubject())) {
+        throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "Você não pode gerenciar visitas de outro artista"
+        );
+    }
+
+    var artista = usuarios.findById(idArtista)
+            .orElseThrow(() -> new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Artista não encontrado"
+            ));
+
+    if (!"ativo".equals(artista.getStatus())) {
+        throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "Conta indisponível"
+        );
+    }
+
+    String novoStatus = dados.get("status");
+
+    if (!"confirmada".equals(novoStatus)
+            && !"recusada".equals(novoStatus)) {
+
+        throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Status inválido"
+        );
+    }
+
+    Atelie a = buscarAtelie(idArtista);
+
+    int alteradas = jdbc.update("""
+            UPDATE public.visita
+            SET status = ?
+            WHERE id_visita = ?
+              AND id_atelie = ?
+              AND status = 'pendente'
+              AND data_hora > ?
+            """,
+            novoStatus,
+            idVisita,
+            a.getIdAtelie(),
+            Timestamp.valueOf(LocalDateTime.now())
+    );
+
+    if (alteradas == 0) {
+        throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Esta visita não pode mais ser alterada"
+        );
+    }
+
+    return Map.of(
+            "idVisita", idVisita,
+            "status", novoStatus
+    );
+}
 
     // =========================
     // AUXILIARES
@@ -132,16 +338,31 @@ public class VisitaController {
         }
 
         List<LocalDateTime> horarios = new ArrayList<>();
-        LocalTime t = a.getHoraAbertura().withMinute(0);
-        while (!t.plusHours(1).isAfter(a.getHoraFechamento())) {
-            LocalDateTime horario = dia.atTime(t);
-            if (horario.isAfter(agora.plusHours(ANTECEDENCIA_HORAS))) {
-                horarios.add(horario);
-            }
-            t = t.plusHours(1);
-            if (t.equals(LocalTime.MIDNIGHT)) break;
-        }
-        return horarios;
+
+LocalDateTime abertura = dia.atTime(a.getHoraAbertura());
+LocalDateTime fechamento = dia.atTime(a.getHoraFechamento());
+
+LocalDateTime horario = abertura
+        .withMinute(0)
+        .withSecond(0)
+        .withNano(0);
+
+if (horario.isBefore(abertura)) {
+    horario = horario.plusHours(1);
+}
+
+while (!horario.plusHours(1).isAfter(fechamento)) {
+
+    if (!horario.isBefore(
+            agora.plusHours(ANTECEDENCIA_HORAS))) {
+
+        horarios.add(horario);
+    }
+
+    horario = horario.plusHours(1);
+}
+
+return horarios;
     }
 
     private Set<LocalDateTime> horariosOcupados(Integer idAtelie, LocalDateTime de, LocalDateTime ate) {
