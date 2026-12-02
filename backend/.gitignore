@@ -31,3 +31,31 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Segurança e credenciais ###
+.env
+.env.*
+!.env.example
+
+### Configurações locais ###
+application-local.properties
+application-local.yml
+application-local.yaml
+
+### Certificados e chaves privadas ###
+*.pem
+*.key
+*.p12
+*.jks
+
+### Arquivos de testes da API ###
+teste.http
+*.private.http
+http-client.private.env.json
+
+### Arquivos enviados pelos usuários ###
+/uploads/
+
+### Logs ###
+*.log
+teste-endereco.http

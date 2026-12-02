@@ -1,0 +1,140 @@
+# Ateliê — Backend
+
+API REST do aplicativo Ateliê, desenvolvida com Java, Spring Boot e PostgreSQL.
+
+## 1. Requisitos
+
+- Java JDK 25
+- PostgreSQL 18 (versão utilizada nos testes)
+- Git
+- VS Code ou outra IDE Java
+- Android Studio para executar o aplicativo
+
+Não é necessário instalar o Maven separadamente. O projeto possui Maven Wrapper.
+
+## 2. Configuração do banco de dados
+
+Crie um banco de dados vazio chamado `Atelie` no PostgreSQL.
+
+Execute o arquivo `database/schema.sql` utilizando o terminal psql atualizado.
+
+Exemplo:
+
+```bash
+psql -h localhost -p 5432 -U postgres -d Atelie -W -v ON_ERROR_STOP=1 --single-transaction -f database/schema.sql
+```
+
+Ajuste a porta conforme a configuração do PostgreSQL local.
+
+O script cria as tabelas, views, funções, índices e constraints necessários.
+
+**Atenção:** não execute o script completo sobre um banco já existente e populado. Nesse caso, será necessário atualizar sua estrutura por meio de scripts de migração.
+
+## 3. Executando no Windows
+
+Abra o terminal PowerShell na pasta `backend`.
+
+Configure as variáveis de ambiente:
+
+```powershell
+$env:DB_URL = "jdbc:postgresql://localhost:5432/Atelie"
+$env:DB_USER = "postgres"
+$env:DB_PASSWORD = Read-Host "Senha do PostgreSQL" -MaskInput
+```
+
+O comando acima para leitura da senha requer PowerShell 7.2 ou superior.
+
+Gere uma chave JWT:
+
+```powershell
+$bytes = New-Object byte[] 32
+$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+$rng.GetBytes($bytes)
+$env:JWT_SECRET = [Convert]::ToBase64String($bytes)
+$rng.Dispose()
+```
+
+Execute a API:
+
+```powershell
+.\mvnw.cmd spring-boot:run
+```
+
+## 4. Executando no macOS
+
+Abra o terminal na pasta `backend`.
+
+```bash
+export DB_URL="jdbc:postgresql://localhost:5432/Atelie"
+export DB_USER="postgres"
+read -s "DB_PASSWORD?Digite a senha do PostgreSQL: "
+export DB_PASSWORD
+export JWT_SECRET="$(openssl rand -base64 32)"
+```
+
+Execute:
+
+```bash
+./mvnw spring-boot:run
+```
+
+As variáveis de ambiente devem ser configuradas no mesmo terminal em que a API será executada.
+
+## 5. Conexão com o aplicativo Android
+
+A API estará disponível em:
+
+```text
+http://localhost:8080
+```
+
+Para acessar pelo emulador padrão do Android Studio:
+
+```text
+http://10.0.2.2:8080/
+```
+
+Teste a API acessando:
+
+```text
+http://localhost:8080/obras
+```
+
+Se o banco estiver vazio, o retorno esperado será uma lista vazia.
+
+## 6. Funcionalidades disponíveis
+
+- Cadastro e login de usuários.
+- Autenticação JWT.
+- Perfis de compradores e artistas.
+- Cadastro de ateliês.
+- Publicação e consulta de obras.
+- Identificação de localização.
+- Busca de artistas e ateliês.
+- Agendamento de visitas.
+- Confirmação, recusa e cancelamento de visitas.
+- Liberação do endereço do ateliê após confirmação.
+
+## 7. Segurança
+
+Nunca envie ao GitHub:
+
+- Senhas do banco de dados.
+- Chaves JWT.
+- Arquivos de configuração com credenciais.
+- Arquivos privados de testes da API.
+- Imagens enviadas pelos usuários.
+
+Cada desenvolvedor deve utilizar suas próprias credenciais locais.
+
+A geração de uma nova chave JWT invalida os tokens emitidos anteriormente pela API.
+
+## 8. Banco de dados e imagens
+
+O repositório disponibiliza somente a estrutura do banco, sem registros pessoais dos usuários.
+
+Cada desenvolvedor deverá cadastrar suas próprias contas e obras para realizar os testes.
+
+As imagens publicadas são armazenadas localmente na pasta `uploads/`, que não é versionada pelo Git.
+
+A comunicação HTTP é destinada ao ambiente local de desenvolvimento. Para produção, deverá ser utilizado HTTPS.

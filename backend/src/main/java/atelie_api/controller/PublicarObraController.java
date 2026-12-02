@@ -1,14 +1,5 @@
 package atelie_api.controller;
 
-import atelie_api.config.UploadConfig;
-import atelie_api.repository.UsuarioRepository;
-import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.server.ResponseStatusException;
-
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.nio.file.Files;
@@ -17,11 +8,23 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-/**
- * Publicar obra: POST /obras (multipart/form-data)
- * Recebe os dados + a foto, salva a foto em uploads/obras
- * e grava em obra_arte e imagem_obra.
- */
+import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
+
+import atelie_api.config.UploadConfig;
+import atelie_api.repository.UsuarioRepository;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import atelie_api.repository.AtelieRepository;
+
+
 @RestController
 public class PublicarObraController {
 
@@ -29,17 +32,25 @@ public class PublicarObraController {
     private static final Set<String> TIPOS_IMAGEM = Set.of("image/jpeg", "image/png", "image/webp");
 
     private final JdbcTemplate jdbc;
-    private final UsuarioRepository usuarios;
+private final UsuarioRepository usuarios;
+private final AtelieRepository atelies;
 
-    public PublicarObraController(JdbcTemplate jdbc, UsuarioRepository usuarios) {
-        this.jdbc = jdbc;
-        this.usuarios = usuarios;
-    }
+public PublicarObraController(
+        JdbcTemplate jdbc,
+        UsuarioRepository usuarios,
+        AtelieRepository atelies
+) {
+    this.jdbc = jdbc;
+    this.usuarios = usuarios;
+    this.atelies = atelies;
+}
 
     @PostMapping(value = "/obras", consumes = "multipart/form-data")
     @ResponseStatus(HttpStatus.CREATED)
     @Transactional
-    public Map<String, Object> publicar(@RequestParam Integer idVendedor,
+    public Map<String, Object> publicar(
+        @AuthenticationPrincipal Jwt jwt,
+        @RequestParam(required = false) Integer idVendedor,
                                         @RequestParam String titulo,
                                         @RequestParam(required = false) String descricao,
                                         @RequestParam String tecnica,
@@ -48,11 +59,59 @@ public class PublicarObraController {
                                         @RequestParam MultipartFile foto) throws IOException {
 
         // ---------- validações ----------
+        // ---------- autenticação ----------
+if (jwt == null) {
+    throw new ResponseStatusException(
+            HttpStatus.UNAUTHORIZED,
+            "Autenticação necessária"
+    );
+}
+
+// Identifica o vendedor pelo token JWT
+Integer idAutenticado;
+
+try {
+    idAutenticado = Integer.valueOf(jwt.getSubject());
+} catch (NumberFormatException e) {
+    throw new ResponseStatusException(
+            HttpStatus.UNAUTHORIZED,
+            "Identidade inválida"
+    );
+}
+
+// Impede publicação em nome de outro usuário
+if (idVendedor != null && !idVendedor.equals(idAutenticado)) {
+    throw new ResponseStatusException(
+            HttpStatus.FORBIDDEN,
+            "Você não pode publicar obras em nome de outro usuário"
+    );
+}
+
+// Utiliza exclusivamente o ID autenticado
+idVendedor = idAutenticado;
+
+// ---------- validações ----------
         var vendedor = usuarios.findById(idVendedor).orElseThrow(() ->
-                new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário não encontrado"));
+            new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Usuário não encontrado"
+        ));
+
+        if (!"ativo".equals(vendedor.getStatus())) {
+            throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "Conta indisponível para publicação"
+    );
+}
         if (!"vendedor".equals(vendedor.getTipoConta())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Cadastre seu ateliê para vender obras");
         }
+        if (!atelies.existsByIdUsuario(idAutenticado)) {
+            throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "Você precisa cadastrar um ateliê antes de publicar obras"
+    );
+}
         if (titulo.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Informe o título");
         }

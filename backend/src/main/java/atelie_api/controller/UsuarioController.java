@@ -15,6 +15,9 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
+import atelie_api.service.JwtService;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 
 @RestController
 public class UsuarioController {
@@ -22,12 +25,20 @@ public class UsuarioController {
     private final UsuarioRepository repo;
     private final AtelieRepository atelies;
     private final PasswordEncoder encoder;
+    private final JwtService jwtService;
 
-    public UsuarioController(UsuarioRepository repo, AtelieRepository atelies, PasswordEncoder encoder) {
-        this.repo = repo;
-        this.atelies = atelies;
-        this.encoder = encoder;
-    }
+    public UsuarioController(
+        UsuarioRepository repo,
+        AtelieRepository atelies,
+        PasswordEncoder encoder,
+        JwtService jwtService
+) {
+    this.repo = repo;
+    this.atelies = atelies;
+    this.encoder = encoder;
+    this.jwtService = jwtService;
+}
+
 
     /** Cadastro: POST /usuarios */
     @PostMapping("/usuarios")
@@ -77,14 +88,51 @@ public class UsuarioController {
 
         u.setUltimoLogin(LocalDateTime.now());
         repo.save(u);
-        return UsuarioResponse.de(u, atelies.existsByIdUsuario(u.getIdUsuario()));
+
+        String token = jwtService.gerarToken(u);
+
+        return UsuarioResponse.de(
+            u,
+            atelies.existsByIdUsuario(u.getIdUsuario()),
+            token
+);
+    }
+/** Perfil: GET /usuarios/{id}/perfil */
+@GetMapping("/usuarios/{id}/perfil")
+public PerfilResponse perfil(
+        @PathVariable Integer id,
+        @AuthenticationPrincipal Jwt jwt
+) {
+
+    // Verifica se o usuário está autenticado
+    if (jwt == null) {
+        throw new ResponseStatusException(
+                HttpStatus.UNAUTHORIZED,
+                "Autenticação necessária"
+        );
     }
 
-    /** Perfil: GET /usuarios/{id}/perfil */
-    @GetMapping("/usuarios/{id}/perfil")
-    public PerfilResponse perfil(@PathVariable Integer id) {
-        Usuario u = repo.findById(id).orElseThrow(() ->
-                new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário não encontrado"));
+    // Impede acesso ao perfil privado de terceiros
+    if (!id.toString().equals(jwt.getSubject())) {
+        throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "Você não tem permissão para acessar este perfil"
+        );
+    }
+
+    Usuario u = repo.findById(id).orElseThrow(() ->
+            new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Usuário não encontrado"
+            ));
+
+    // Verifica se a conta continua ativa
+    if (!"ativo".equals(u.getStatus())) {
+        throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "Conta indisponível"
+        );
+    }
 
         EstatisticasVendedor est = repo.buscarEstatisticas(id).orElse(null);
         long aVenda = (est == null || est.getObrasAVenda() == null) ? 0 : est.getObrasAVenda();
@@ -98,4 +146,5 @@ public class UsuarioController {
                 atelie == null ? null : atelie.getNome(),
                 atelie == null ? null : atelie.getEspecialidade());
     }
+
 }
