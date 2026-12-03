@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/fundo_creme" android:fillViewport="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="20dp">
+        <TextView android:id="@+id/btnVoltar" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="‹  Voltar" android:textColor="@color/coral" android:textSize="17sp" android:padding="8dp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Configurações da conta"
+            android:textColor="@color/texto_escuro" android:textSize="25sp" android:textStyle="bold" android:paddingTop="12dp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Gerencie seus dados, segurança e privacidade."
+            android:textColor="@color/texto_cinza" android:textSize="14sp" android:paddingBottom="18dp" />
+        <TextView style="@style/TextoSecaoConfiguracoes" android:text="DADOS PESSOAIS" />
+        <EditText android:id="@+id/edtNome" style="@style/CampoConfiguracoes" android:hint="Nome completo" android:inputType="textPersonName" />
+        <EditText android:id="@+id/edtCpf" style="@style/CampoConfiguracoes" android:hint="CPF" android:enabled="false" />
+        <EditText android:id="@+id/edtNascimento" style="@style/CampoConfiguracoes" android:hint="Data de nascimento" android:enabled="false" />
+        <EditText android:id="@+id/edtEmail" style="@style/CampoConfiguracoes" android:hint="E-mail" android:inputType="textEmailAddress" />
+        <EditText android:id="@+id/edtTelefone" style="@style/CampoConfiguracoes" android:hint="Telefone" android:inputType="phone" />
+        <TextView style="@style/TextoSecaoConfiguracoes" android:text="ENDEREÇO" />
+        <EditText android:id="@+id/edtCep" style="@style/CampoConfiguracoes" android:hint="CEP" android:inputType="text" />
+        <EditText android:id="@+id/edtLogradouro" style="@style/CampoConfiguracoes" android:hint="Rua / Avenida" />
+        <EditText android:id="@+id/edtNumero" style="@style/CampoConfiguracoes" android:hint="Número" />
+        <EditText android:id="@+id/edtComplemento" style="@style/CampoConfiguracoes" android:hint="Complemento" />
+        <EditText android:id="@+id/edtBairro" style="@style/CampoConfiguracoes" android:hint="Bairro" />
+        <EditText android:id="@+id/edtCidade" style="@style/CampoConfiguracoes" android:hint="Cidade" />
+        <EditText android:id="@+id/edtEstado" style="@style/CampoConfiguracoes" android:hint="Estado (UF)" />
+        <Button android:id="@+id/btnSalvar" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Salvar alterações" android:textAllCaps="false" android:backgroundTint="@color/coral" android:layout_marginTop="10dp" />
+        <TextView style="@style/TextoSecaoConfiguracoes" android:text="SEGURANÇA" />
+        <EditText android:id="@+id/edtSenhaAtual" style="@style/CampoConfiguracoes" android:hint="Senha atual" android:inputType="textPassword" />
+        <EditText android:id="@+id/edtNovaSenha" style="@style/CampoConfiguracoes" android:hint="Nova senha (mínimo 8 caracteres)" android:inputType="textPassword" />
+        <EditText android:id="@+id/edtConfirmarSenha" style="@style/CampoConfiguracoes" android:hint="Confirme a nova senha" android:inputType="textPassword" />
+        <Button android:id="@+id/btnAlterarSenha" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Alterar senha" android:textAllCaps="false" android:backgroundTint="@color/texto_escuro" android:layout_marginTop="8dp" />
+        <TextView style="@style/TextoSecaoConfiguracoes" android:text="PRIVACIDADE" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Seus dados de cadastro são utilizados para identificar sua conta e oferecer os recursos do Ateliê. CPF e data de nascimento permanecem somente para consulta nesta tela. A alteração de senha exige a confirmação da senha atual."
+            android:textColor="@color/texto_cinza" android:textSize="14sp" android:lineSpacingExtra="4dp" />
+        <Button android:id="@+id/btnSair" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Sair da conta" android:textAllCaps="false" android:backgroundTint="@color/coral" android:layout_marginTop="20dp" android:layout_marginBottom="24dp" />
+    </LinearLayout>
+</ScrollView>

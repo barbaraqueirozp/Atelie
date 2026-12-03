@@ -175,6 +175,23 @@ public class SegurancaConfig {
                     "/chat/conversas/{id}/lidas"
                 ).authenticated()
 
+                // CONFIGURACOES DA CONTA
+
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/usuarios/{id}/configuracoes"
+                ).authenticated()
+
+                .requestMatchers(
+                    HttpMethod.PUT,
+                    "/usuarios/{id}/configuracoes"
+                ).authenticated()
+
+                .requestMatchers(
+                    HttpMethod.PATCH,
+                    "/usuarios/{id}/senha"
+                ).authenticated()
+
                 // Bloqueia todas as demais rotas
 
                 .anyRequest().denyAll()

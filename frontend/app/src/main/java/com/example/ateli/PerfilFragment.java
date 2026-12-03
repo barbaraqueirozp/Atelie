@@ -85,7 +85,7 @@ public class PerfilFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        // Recarrega sempre que a tela aparece (ex.: depois de publicar, vender ou cadastrar o ateliê)
+
         if (binding != null && idUsuario != -1) {
             carregarPerfil();
         }
@@ -106,8 +106,13 @@ public class PerfilFragment extends Fragment {
                 )));
         item(binding.menuCompras, "🛍", "Minhas compras", "Obras que você comprou",
                 v -> startActivity(new Intent(requireContext(), MinhasComprasActivity.class)));
-        item(binding.menuFavoritas, "♡", "Favoritas", "Obras que você marcou com coração",
-                v -> emBreve("Favoritas", "♡", "As obras que você favoritar vão aparecer aqui."));
+        item(binding.menuFavoritas, "♡", "Favoritas",
+        "Obras que você marcou com coração",
+        v -> {
+            if (getActivity() instanceof MainActivity) {
+                ((MainActivity) getActivity()).abrirFavoritos();
+            }
+        });
         item(binding.menuVisitas, "📅", "Visitas",
                 "Acompanhe seus agendamentos",
                 v -> startActivity(
@@ -130,8 +135,14 @@ public class PerfilFragment extends Fragment {
                 )
         )
 );
-        item(binding.menuConfiguracoes, "⚙", "Configurações da conta", "Dados pessoais, senha e privacidade",
-                v -> emBreve("Configurações", "⚙", "Edite seus dados, altere a senha e gerencie sua conta."));
+        item(binding.menuConfiguracoes,
+        "⚙️",
+        "Configurações",
+        "Gerencie sua conta",
+        v -> startActivity(new Intent(
+                requireContext(),
+                ConfiguracoesContaActivity.class
+        )));
         item(binding.menuVender, "✦", "Quero vender minhas obras", "Cadastre seu ateliê e comece a vender",
                 v -> abrirCadastroAtelie());
     }

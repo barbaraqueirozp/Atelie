@@ -1,4 +1,3 @@
-
 package com.example.ateli;
 
 import android.content.Context;
@@ -52,6 +51,30 @@ public final class Sessao {
                 .apply();
     }
 
+    // CONFIGURACOES DA CONTA
+
+    public static void atualizarDados(
+            Context c,
+            String nome,
+            String email) {
+
+        if (!possuiToken(c) || idUsuario(c) <= 0) {
+            return;
+        }
+
+        SharedPreferences.Editor editor = prefs(c).edit();
+
+        if (nome != null) {
+            editor.putString("nome", nome);
+        }
+
+        if (email != null) {
+            editor.putString("email", email);
+        }
+
+        editor.apply();
+    }
+
     public static void virouVendedor(Context c) {
         prefs(c).edit()
                 .putString("tipo_conta", VENDEDOR)
@@ -86,6 +109,7 @@ public final class Sessao {
         }
 
         try {
+
             return TokenSeguro.descriptografar(valor);
 
         } catch (Exception e) {

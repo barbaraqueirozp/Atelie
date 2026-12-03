@@ -21,6 +21,12 @@ import retrofit2.http.Multipart;
 import retrofit2.http.Part;
 import com.example.ateli.Conversa;
 import com.example.ateli.Mensagem;
+import retrofit2.http.GET;
+import retrofit2.http.PUT;
+import retrofit2.http.PATCH;
+import retrofit2.http.Path;
+import retrofit2.http.Body;
+import retrofit2.Call;
 
 public interface AtelieApi {
 
@@ -235,4 +241,23 @@ Call<Map<String, Integer>> marcarMensagensLidas(
 
 @GET("chat/nao-lidas")
 Call<Map<String, Integer>> contarMensagensNaoLidas();
+
+// CONFIGURACOES DA CONTA
+
+@GET("usuarios/{id}/configuracoes")
+Call<ConfiguracoesResponse> buscarConfiguracoes(
+        @Path("id") int id
+);
+
+@PUT("usuarios/{id}/configuracoes")
+Call<ConfiguracoesResponse> atualizarConfiguracoes(
+        @Path("id") int id,
+        @Body AtualizarContaRequest request
+);
+
+@PATCH("usuarios/{id}/senha")
+Call<Void> alterarSenha(
+        @Path("id") int id,
+        @Body AlterarSenhaRequest request
+);
 }

@@ -45,7 +45,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void abrirInicio() { abrirAba(new InicioFragment()); }
     private void abrirPerfil() { abrirAba(new PerfilFragment()); }
-    private void abrirFavoritos() { abrirAba(new FavoritosFragment()); }
+    public void abrirFavoritos() { abrirAba(new FavoritosFragment()); }
 
     private void abrirAba(Fragment destino) {
         Fragment atual = getSupportFragmentManager().findFragmentById(R.id.fragmentContainer);
