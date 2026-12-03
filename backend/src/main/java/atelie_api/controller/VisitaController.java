@@ -1,5 +1,9 @@
 package atelie_api.controller;
 
+import atelie_api.service.NotificacaoService;
+import org.springframework.transaction.annotation.Transactional;
+
+
 import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -47,11 +51,14 @@ public class VisitaController {
     private final AtelieRepository atelies;
     private final UsuarioRepository usuarios;
     private final JdbcTemplate jdbc;
+    private final NotificacaoService notificacaoService;
 
-    public VisitaController(AtelieRepository atelies, UsuarioRepository usuarios, JdbcTemplate jdbc) {
+    public VisitaController(AtelieRepository atelies, UsuarioRepository usuarios, JdbcTemplate jdbc,
+            NotificacaoService notificacaoService) {
         this.atelies = atelies;
         this.usuarios = usuarios;
         this.jdbc = jdbc;
+        this.notificacaoService = notificacaoService;
     }
 
     @GetMapping("/agenda")
@@ -84,6 +91,7 @@ public class VisitaController {
                 hora(a.getHoraAbertura()), hora(a.getHoraFechamento()), livres);
     }
 
+    @Transactional
     @PostMapping("/visitas")
 @ResponseStatus(HttpStatus.CREATED)
 public Map<String, Object> agendar(
@@ -172,7 +180,18 @@ LocalDateTime quando;
                     VALUES (?, ?, ?)
                     RETURNING id_visita
                     """, Integer.class, a.getIdAtelie(), idVisitante, Timestamp.valueOf(quando));
-            return Map.of("idVisita", idVisita, "dataHora", quando.toString(), "status", "pendente");
+            notificacaoService.criar(
+                    idArtista,
+                    "VISITA_SOLICITADA",
+                    "Nova solicitação de visita",
+                    visitante.getNomeCompleto()
+                            + " solicitou uma visita ao seu ateliê.",
+                    idVisita
+            );
+
+            return Map.of("idVisita", idVisita,
+                    "dataHora", quando.toString(),
+                    "status", "pendente");
         } catch (DuplicateKeyException e) {
             // Outra pessoa reservou este horário um instante antes
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Este horário acabou de ser reservado. Escolha outro.");
@@ -244,6 +263,7 @@ public List<VisitaResponse> listarVisitasRecebidas(
             a.getIdAtelie()
     );
 }
+    @Transactional
     @PatchMapping("/visitas/{idVisita}/status")
 public Map<String, Object> alterarStatusVisita(
         @PathVariable Integer idArtista,
@@ -312,6 +332,25 @@ public Map<String, Object> alterarStatusVisita(
                 "Esta visita não pode mais ser alterada"
         );
     }
+
+    Integer idVisitanteNotificacao = jdbc.queryForObject("""
+            SELECT id_visitante
+            FROM public.visita
+            WHERE id_visita = ?
+            """, Integer.class, idVisita);
+
+    boolean confirmada = "confirmada".equals(novoStatus);
+
+    notificacaoService.criar(
+            idVisitanteNotificacao,
+            confirmada ? "VISITA_CONFIRMADA" : "VISITA_RECUSADA",
+            confirmada ? "Visita confirmada" : "Visita recusada",
+            confirmada
+                    ? "Sua visita ao ateliê " + a.getNome() + " foi confirmada!"
+                    : "Sua solicitação de visita ao ateliê "
+                        + a.getNome() + " foi recusada.",
+            idVisita
+    );
 
     return Map.of(
             "idVisita", idVisita,

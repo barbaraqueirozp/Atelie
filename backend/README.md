@@ -175,7 +175,6 @@ Todos os endpoints exigem autenticação JWT.
 
 Os favoritos são vinculados ao usuário autenticado e armazenados individualmente no banco de dados.
 
-
 ## Atualização do banco — Gerenciamento de obras
 
 Para integrantes que já possuem o banco Atelie criado,
@@ -200,8 +199,66 @@ Novas funcionalidades:
 - Exclusão lógica de obras.
 - Remoção dos favoritos associados às obras excluídas.
 - Proteção contra edição e exclusão de obras vendidas,
-  reservadas ou vinculadas a transações não canceladas.
+reservadas ou vinculadas a transações não canceladas.
 
 Para instalações novas, utilize database/schema.sql.
 
 Não importe o schema completo sobre um banco existente.
+
+
+
+
+
+## Atualização do banco — Notificações
+
+Para bancos de dados existentes, execute a migração:
+
+database/migrations/003_notificacoes.sql
+
+A migração cria a tabela de notificações e seus índices,
+
+preservando os dados existentes.
+
+Para novas instalações, utilize o arquivo:
+
+database/schema.sql
+
+### Funcionalidades implementadas
+
+- Notificação de solicitação de visita.
+
+- Notificação de confirmação de visita.
+
+- Notificação de recusa de visita.
+
+- Notificação de cancelamento de visita.
+
+- Listagem individual por usuário autenticado.
+
+- Contador de notificações não lidas.
+
+- Marcação individual e coletiva como lida.
+
+- Preservação da data da primeira leitura.
+
+- Integração com o sino e o perfil no aplicativo Android.
+
+### Endpoints
+
+| Método | Endpoint | Funcionalidade |
+
+|---|---|---|
+
+| GET | /notificacoes | Listar notificações |
+
+| GET | /notificacoes/nao-lidas | Contar não lidas |
+
+| PATCH | /notificacoes/{id}/lida | Marcar uma como lida |
+
+| PATCH | /notificacoes/lidas | Marcar todas como lidas |
+
+Todos os endpoints exigem autenticação JWT.
+
+As notificações são internas ao aplicativo.
+
+Notificações push em segundo plano ainda não foram implementadas.
