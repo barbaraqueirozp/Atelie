@@ -155,6 +155,26 @@ public class SegurancaConfig {
                     "/minhas-vendas/{id}"
                 ).authenticated()
 
+                // SISTEMA DE CHAT
+
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/chat/conversas",
+                    "/chat/conversas/{id}/mensagens",
+                    "/chat/nao-lidas"
+                ).authenticated()
+
+                .requestMatchers(
+                    HttpMethod.POST,
+                    "/chat/conversas",
+                    "/chat/conversas/{id}/mensagens"
+                ).authenticated()
+
+                .requestMatchers(
+                    HttpMethod.PATCH,
+                    "/chat/conversas/{id}/lidas"
+                ).authenticated()
+
                 // Bloqueia todas as demais rotas
 
                 .anyRequest().denyAll()

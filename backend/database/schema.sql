@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict YwJhf5RNXbFcbTwn8fDUY034DvHJbbbLLifpph4VKF1u8QYH8ue96Aq0xEobcmd
+\restrict 1LlBk3fKRFtWZy2cfzgUXuEkVD4YsslP19e9DD0NChvjnEGtRt5CbKXfjvtsKgM
 
 -- Dumped from database version 18.6
 -- Dumped by pg_dump version 19.0
@@ -48,6 +48,33 @@ BEGIN
         SET status = 'vendida'
         WHERE id_obra = NEW.id_obra;
     END IF;
+    RETURN NEW;
+END;
+$$;
+
+
+--
+-- Name: validar_remetente_mensagem(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.validar_remetente_mensagem() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM public.conversa c
+        WHERE c.id_conversa = NEW.id_conversa
+          AND (
+              c.id_usuario_1 = NEW.id_remetente
+              OR c.id_usuario_2 = NEW.id_remetente
+          )
+    ) THEN
+        RAISE EXCEPTION
+            'O remetente nao participa desta conversa'
+            USING ERRCODE = '23514';
+    END IF;
+
     RETURN NEW;
 END;
 $$;
@@ -135,6 +162,33 @@ ALTER SEQUENCE public.avaliacao_id_avaliacao_seq OWNED BY public.avaliacao.id_av
 
 
 --
+-- Name: conversa; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.conversa (
+    id_conversa integer NOT NULL,
+    id_usuario_1 integer NOT NULL,
+    id_usuario_2 integer NOT NULL,
+    data_criacao timestamp without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT ck_conversa_participantes CHECK ((id_usuario_1 < id_usuario_2))
+);
+
+
+--
+-- Name: conversa_id_conversa_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.conversa ALTER COLUMN id_conversa ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.conversa_id_conversa_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
 -- Name: favorito; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -185,8 +239,8 @@ ALTER SEQUENCE public.imagem_obra_id_imagem_seq OWNED BY public.imagem_obra.id_i
 CREATE TABLE public.localizacao_entrega (
     id_localizacao integer NOT NULL,
     id_transacao integer NOT NULL,
-    latitude numeric(10,8) NOT NULL,
-    longitude numeric(11,8) NOT NULL,
+    latitude numeric(10,8),
+    longitude numeric(11,8),
     endereco_completo text NOT NULL,
     ponto_referencia character varying(200),
     data_criacao timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
@@ -214,6 +268,37 @@ CREATE SEQUENCE public.localizacao_entrega_id_localizacao_seq
 --
 
 ALTER SEQUENCE public.localizacao_entrega_id_localizacao_seq OWNED BY public.localizacao_entrega.id_localizacao;
+
+
+--
+-- Name: mensagem; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.mensagem (
+    id_mensagem integer NOT NULL,
+    id_conversa integer NOT NULL,
+    id_remetente integer NOT NULL,
+    texto character varying(2000) NOT NULL,
+    data_envio timestamp without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    lida boolean DEFAULT false NOT NULL,
+    data_leitura timestamp without time zone,
+    CONSTRAINT ck_mensagem_leitura CHECK ((((lida = false) AND (data_leitura IS NULL)) OR ((lida = true) AND (data_leitura IS NOT NULL)))),
+    CONSTRAINT ck_mensagem_texto CHECK ((char_length(btrim((texto)::text)) > 0))
+);
+
+
+--
+-- Name: mensagem_id_mensagem_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.mensagem ALTER COLUMN id_mensagem ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.mensagem_id_mensagem_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
 
 
 --
@@ -321,6 +406,10 @@ CREATE TABLE public.transacao (
     data_transacao timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
     data_finalizacao timestamp without time zone,
     forma_pagamento character varying(50),
+    pagamento_simulado boolean DEFAULT false NOT NULL,
+    tipo_recebimento character varying(20),
+    CONSTRAINT check_tipo_recebimento CHECK (((tipo_recebimento)::text = ANY ((ARRAY['entrega'::character varying, 'retirada'::character varying])::text[]))),
+    CONSTRAINT check_transacao_participantes CHECK ((id_comprador <> id_vendedor)),
     CONSTRAINT check_transacao_status CHECK (((status)::text = ANY ((ARRAY['pendente'::character varying, 'aprovada'::character varying, 'finalizada'::character varying, 'cancelada'::character varying])::text[]))),
     CONSTRAINT check_transacao_valor CHECK ((valor >= (0)::numeric))
 );
@@ -502,7 +591,8 @@ CREATE VIEW public.vw_obras_disponiveis AS
     ( SELECT i.url_imagem
            FROM public.imagem_obra i
           WHERE ((i.id_obra = o.id_obra) AND (i.eh_capa = true))
-         LIMIT 1) AS imagem_capa
+         LIMIT 1) AS imagem_capa,
+    o.status
    FROM (public.obra_arte o
      JOIN public.usuario u ON ((o.id_vendedor = u.id_usuario)))
   WHERE ((o.status)::text = 'disponivel'::text)
@@ -611,6 +701,14 @@ ALTER TABLE ONLY public.avaliacao
 
 
 --
+-- Name: conversa conversa_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.conversa
+    ADD CONSTRAINT conversa_pkey PRIMARY KEY (id_conversa);
+
+
+--
 -- Name: favorito favorito_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -632,6 +730,14 @@ ALTER TABLE ONLY public.imagem_obra
 
 ALTER TABLE ONLY public.localizacao_entrega
     ADD CONSTRAINT localizacao_entrega_pkey PRIMARY KEY (id_localizacao);
+
+
+--
+-- Name: mensagem mensagem_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.mensagem
+    ADD CONSTRAINT mensagem_pkey PRIMARY KEY (id_mensagem);
 
 
 --
@@ -667,6 +773,14 @@ ALTER TABLE ONLY public.transacao
 
 
 --
+-- Name: conversa uq_conversa_participantes; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.conversa
+    ADD CONSTRAINT uq_conversa_participantes UNIQUE (id_usuario_1, id_usuario_2);
+
+
+--
 -- Name: usuario usuario_cpf_key; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -691,10 +805,38 @@ ALTER TABLE ONLY public.visita
 
 
 --
+-- Name: idx_conversa_usuario_1; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_conversa_usuario_1 ON public.conversa USING btree (id_usuario_1);
+
+
+--
+-- Name: idx_conversa_usuario_2; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_conversa_usuario_2 ON public.conversa USING btree (id_usuario_2);
+
+
+--
 -- Name: idx_favorito_obra; Type: INDEX; Schema: public; Owner: -
 --
 
 CREATE INDEX idx_favorito_obra ON public.favorito USING btree (id_obra);
+
+
+--
+-- Name: idx_mensagem_conversa; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_mensagem_conversa ON public.mensagem USING btree (id_conversa, id_mensagem DESC);
+
+
+--
+-- Name: idx_mensagem_nao_lida; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_mensagem_nao_lida ON public.mensagem USING btree (id_conversa, id_remetente) WHERE (lida = false);
 
 
 --
@@ -712,10 +854,45 @@ CREATE INDEX idx_notificacao_usuario_data ON public.notificacao USING btree (id_
 
 
 --
+-- Name: idx_transacao_comprador; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_transacao_comprador ON public.transacao USING btree (id_comprador, data_transacao DESC);
+
+
+--
+-- Name: idx_transacao_vendedor; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_transacao_vendedor ON public.transacao USING btree (id_vendedor, data_transacao DESC);
+
+
+--
+-- Name: uq_localizacao_transacao; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX uq_localizacao_transacao ON public.localizacao_entrega USING btree (id_transacao);
+
+
+--
+-- Name: uq_transacao_obra_ativa; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX uq_transacao_obra_ativa ON public.transacao USING btree (id_obra) WHERE ((status)::text IS DISTINCT FROM 'cancelada'::text);
+
+
+--
 -- Name: uq_visita_horario_ativo; Type: INDEX; Schema: public; Owner: -
 --
 
 CREATE UNIQUE INDEX uq_visita_horario_ativo ON public.visita USING btree (id_atelie, data_hora) WHERE ((status)::text = ANY ((ARRAY['pendente'::character varying, 'confirmada'::character varying])::text[]));
+
+
+--
+-- Name: mensagem trg_validar_remetente_mensagem; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_validar_remetente_mensagem BEFORE INSERT OR UPDATE OF id_conversa, id_remetente ON public.mensagem FOR EACH ROW EXECUTE FUNCTION public.validar_remetente_mensagem();
 
 
 --
@@ -738,6 +915,22 @@ CREATE TRIGGER trigger_atualizar_venda BEFORE UPDATE OF status ON public.obra_ar
 
 ALTER TABLE ONLY public.atelie
     ADD CONSTRAINT atelie_id_usuario_fkey FOREIGN KEY (id_usuario) REFERENCES public.usuario(id_usuario) ON DELETE CASCADE;
+
+
+--
+-- Name: conversa conversa_id_usuario_1_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.conversa
+    ADD CONSTRAINT conversa_id_usuario_1_fkey FOREIGN KEY (id_usuario_1) REFERENCES public.usuario(id_usuario);
+
+
+--
+-- Name: conversa conversa_id_usuario_2_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.conversa
+    ADD CONSTRAINT conversa_id_usuario_2_fkey FOREIGN KEY (id_usuario_2) REFERENCES public.usuario(id_usuario);
 
 
 --
@@ -837,6 +1030,22 @@ ALTER TABLE ONLY public.transacao
 
 
 --
+-- Name: mensagem mensagem_id_conversa_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.mensagem
+    ADD CONSTRAINT mensagem_id_conversa_fkey FOREIGN KEY (id_conversa) REFERENCES public.conversa(id_conversa) ON DELETE CASCADE;
+
+
+--
+-- Name: mensagem mensagem_id_remetente_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.mensagem
+    ADD CONSTRAINT mensagem_id_remetente_fkey FOREIGN KEY (id_remetente) REFERENCES public.usuario(id_usuario);
+
+
+--
 -- Name: recuperacao_senha recuperacao_senha_id_usuario_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -864,4 +1073,5 @@ ALTER TABLE ONLY public.visita
 -- PostgreSQL database dump complete
 --
 
-\unrestrict YwJhf5RNXbFcbTwn8fDUY034DvHJbbbLLifpph4VKF1u8QYH8ue96Aq0xEobcmd
+\unrestrict 1LlBk3fKRFtWZy2cfzgUXuEkVD4YsslP19e9DD0NChvjnEGtRt5CbKXfjvtsKgM
+

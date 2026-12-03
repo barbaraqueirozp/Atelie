@@ -19,6 +19,8 @@ import retrofit2.http.Path;
 import retrofit2.http.Query;
 import retrofit2.http.Multipart;
 import retrofit2.http.Part;
+import com.example.ateli.Conversa;
+import com.example.ateli.Mensagem;
 
 public interface AtelieApi {
 
@@ -204,4 +206,33 @@ public interface AtelieApi {
     Call<HistoricoVendaResponse> detalharMinhaVenda(
             @Path("id") int idTransacao
     );
+    // CHAT
+
+@POST("chat/conversas")
+Call<Conversa> iniciarConversa(
+        @Body Map<String, Integer> dados
+);
+
+@GET("chat/conversas")
+Call<List<Conversa>> listarConversas();
+
+@GET("chat/conversas/{id}/mensagens")
+Call<List<Mensagem>> listarMensagens(
+        @Path("id") int idConversa
+);
+
+@POST("chat/conversas/{id}/mensagens")
+Call<Mensagem> enviarMensagem(
+        @Path("id") int idConversa,
+        @Body Map<String, String> dados
+);
+
+@PATCH("chat/conversas/{id}/lidas")
+Call<Map<String, Integer>> marcarMensagensLidas(
+        @Path("id") int idConversa,
+        @Body Map<String, Integer> dados
+);
+
+@GET("chat/nao-lidas")
+Call<Map<String, Integer>> contarMensagensNaoLidas();
 }

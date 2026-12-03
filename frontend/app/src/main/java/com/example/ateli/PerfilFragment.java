@@ -118,8 +118,18 @@ public class PerfilFragment extends Fragment {
                         requireContext(),
                         NotificacoesActivity.class
                 )));
-        item(binding.menuConversas, "💬", "Conversas", "Mensagens com artistas e compradores",
-                v -> emBreve("Conversas", "💬", "Converse com artistas e colecionadores sem sair do app."));
+        item(
+        binding.menuConversas,
+        "💬",
+        "Conversas",
+        "Acesse suas mensagens",
+        v -> startActivity(
+                new Intent(
+                        requireContext(),
+                        ConversasActivity.class
+                )
+        )
+);
         item(binding.menuConfiguracoes, "⚙", "Configurações da conta", "Dados pessoais, senha e privacidade",
                 v -> emBreve("Configurações", "⚙", "Edite seus dados, altere a senha e gerencie sua conta."));
         item(binding.menuVender, "✦", "Quero vender minhas obras", "Cadastre seu ateliê e comece a vender",

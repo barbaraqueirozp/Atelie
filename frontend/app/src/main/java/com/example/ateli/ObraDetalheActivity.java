@@ -464,26 +464,11 @@ public class ObraDetalheActivity extends AppCompatActivity {
             return;
         }
 
-        /*
-         * TODO: INTEGRAR COM O SISTEMA DE CHAT
-         *
-         * Dados disponíveis para iniciar a conversa:
-         *
-         * obra.getId()
-         * obra.getIdVendedor()
-         * obra.getTitulo()
-         * obra.getImagemUrl()
-         *
-         * Substituir a mensagem abaixo pela navegação
-         * para a tela de conversa quando o módulo
-         * de chat estiver integrado.
-         */
-
-        Toast.makeText(
-                this,
-                "O chat com o artista estará disponível em breve.",
-                Toast.LENGTH_SHORT
-        ).show();
+        ChatNavegacao.abrir(
+        this,
+        obra.getIdVendedor(),
+        obra.getArtista()
+);
     }
 
     // =========================
