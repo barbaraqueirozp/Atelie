@@ -1,0 +1,40 @@
+@projectId = chat-atelie
+@baseUrl = https://firestore.googleapis.com/v1/projects/{{projectId}}/databases/(default)/documents/mensagens
+
+### ENVIAR MENSAGEM (COMPRADOR)
+# @name enviarMensagemUsuario
+POST https://firestore.googleapis.com/v1/projects/{{projectId}}/databases/(default)/documents/mensagens
+Content-Type: application/json
+
+{
+
+  "fields": {
+
+    "remetenteId": {
+
+      "stringValue": "hz8V8fRXWa6Vnm79XRKtEGKnyXX2"
+
+    },
+
+    "remetenteNome": {
+
+      "stringValue": "Usuário"
+
+    },
+
+    "texto": {
+
+      "stringValue": "Olá! Teste de mensagem via arquivo HTTP."
+
+    },
+
+    "dataHora": {
+
+      "timestampValue": "2026-12-03T18:05:00Z"
+
+    }
+
+  }
+
+}
+ 
