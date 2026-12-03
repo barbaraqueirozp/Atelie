@@ -120,6 +120,19 @@ public class SegurancaConfig {
                     "/favoritos/{idObra}"
                 ).authenticated()
 
+                // Notificações
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/notificacoes",
+                    "/notificacoes/nao-lidas"
+                ).authenticated()
+
+                .requestMatchers(
+                    HttpMethod.PATCH,
+                    "/notificacoes/lidas",
+                    "/notificacoes/{id}/lida"
+                ).authenticated()
+
                 // Bloqueia todas as demais rotas
                 .anyRequest().denyAll()
             )

@@ -61,6 +61,7 @@ import com.google.android.material.button.MaterialButton;
 public class InicioFragment extends Fragment {
 
     private FragmentInicioBinding binding;
+    private int versaoNotificacoes;
     private String categoriaSelecionada = ObraRepositorio.CATEGORIA_TODAS;
     private static final String ESTADO_CATEGORIA = "estado_categoria";
     private static final String PREFS_LOCALIZACAO = "localizacao_atelie";
@@ -136,6 +137,13 @@ public class InicioFragment extends Fragment {
             @Nullable Bundle savedInstanceState) {
 
         super.onViewCreated(view, savedInstanceState);
+        android.graphics.drawable.GradientDrawable fundoBadge =
+                new android.graphics.drawable.GradientDrawable();
+        fundoBadge.setColor(android.graphics.Color.parseColor("#956344"));
+        fundoBadge.setCornerRadius(20 * getResources().getDisplayMetrics().density);
+        binding.txtBadgeNotificacoes.setBackground(fundoBadge);
+        binding.btnNotificacoes.setOnClickListener(v ->
+                startActivity(new Intent(requireContext(), NotificacoesActivity.class)));
         fusedLocationClient =
                 LocationServices.getFusedLocationProviderClient(requireActivity());
 
@@ -166,10 +174,10 @@ public class InicioFragment extends Fragment {
         binding.btnVerTudo.setOnClickListener(v ->
                 abrirExplorar(ObraRepositorio.CATEGORIA_TODAS));
 
-        binding.btnArte.setOnClickListener(v ->
-                abrirExplorar(ObraRepositorio.CATEGORIA_TODAS));
+        // Botão reservado para a futura implementação do modo escuro.
+        binding.btnModoEscuro.setClickable(false);
 
-        binding.btnBusca.setOnClickListener(v -> {
+        binding.tilBusca.setEndIconOnClickListener(v -> {
             String termoBuscar = binding.campoBusca.getText().toString().trim();
 
             if (termoBuscar.isEmpty()) {
@@ -1114,6 +1122,7 @@ public class InicioFragment extends Fragment {
     }
     @Override
     public void onDestroyView() {
+        versaoNotificacoes++;
         versaoConsultaCidade++;
         versaoBuscaArtistas++;
         if (tokenLocalizacao != null) {
@@ -1141,6 +1150,7 @@ public class InicioFragment extends Fragment {
     public void onResume() {
         super.onResume();
         if (binding == null) return;
+        atualizarContadorNotificacoes();
 
         FavoritosEstado.carregar(requireContext(), new FavoritosEstado.Resultado() {
             @Override
@@ -1156,6 +1166,36 @@ public class InicioFragment extends Fragment {
             }
         });
         atualizarCoracoes();
+    }
+
+    private void atualizarContadorNotificacoes() {
+        if (!isAdded() || binding == null) return;
+        final int versao = ++versaoNotificacoes;
+        final String token = Sessao.token(requireContext());
+        binding.txtBadgeNotificacoes.setVisibility(View.GONE);
+        binding.btnNotificacoes.setContentDescription("Notificações");
+        if (token == null || token.trim().isEmpty()) return;
+
+        NotificacaoRepositorio.contarNaoLidas(
+                new NotificacaoRepositorio.Resultado<com.example.ateli.api.NotificacaoContadorResponse>() {
+                    @Override
+                    public void sucesso(com.example.ateli.api.NotificacaoContadorResponse dados) {
+                        if (!isAdded() || binding == null || versao != versaoNotificacoes
+                                || !token.equals(Sessao.token(requireContext()))) return;
+                        long total = dados.getTotal();
+                        binding.txtBadgeNotificacoes.setText(total > 99 ? "99+" : String.valueOf(total));
+                        binding.txtBadgeNotificacoes.setVisibility(total > 0 ? View.VISIBLE : View.GONE);
+                        binding.btnNotificacoes.setContentDescription("Notificações: " + total + " não lidas");
+                    }
+
+                    @Override
+                    public void erro(String mensagem) {
+                        if (!isAdded() || binding == null || versao != versaoNotificacoes
+                                || !token.equals(Sessao.token(requireContext()))) return;
+                        binding.txtBadgeNotificacoes.setVisibility(View.GONE);
+                        binding.btnNotificacoes.setContentDescription("Notificações: contador indisponível");
+                    }
+                });
     }
 
     private void atualizarCoracoes() {

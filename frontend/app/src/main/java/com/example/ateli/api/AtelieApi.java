@@ -156,4 +156,25 @@ public interface AtelieApi {
     Call<FavoritoResponse> removerFavorito(
             @Path("idObra") int idObra
     );
+
+// ==================== NOTIFICAÇÕES ====================
+
+    // Listar notificações do usuário
+    @GET("notificacoes")
+    Call<List<NotificacaoResponse>> listarNotificacoes();
+
+    // Contar notificações não lidas
+    @GET("notificacoes/nao-lidas")
+    Call<NotificacaoContadorResponse> contarNotificacoesNaoLidas();
+
+    // Marcar uma notificação como lida
+    @PATCH("notificacoes/{idNotificacao}/lida")
+    Call<Map<String, Object>> marcarNotificacaoComoLida(
+            @Path("idNotificacao") int idNotificacao
+    );
+
+    // Marcar todas as notificações como lidas
+    @PATCH("notificacoes/lidas")
+    Call<Map<String, Object>> marcarTodasNotificacoesComoLidas();
+
 }

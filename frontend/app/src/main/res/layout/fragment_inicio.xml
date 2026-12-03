@@ -60,7 +60,7 @@
                 android:textSize="24sp"
                 android:textStyle="bold"
                 app:layout_constraintBottom_toTopOf="@id/txtSlogan"
-                app:layout_constraintEnd_toStartOf="@id/btnBusca"
+                app:layout_constraintEnd_toStartOf="@id/areaNotificacoes"
                 app:layout_constraintStart_toEndOf="@id/logo"
                 app:layout_constraintTop_toTopOf="@id/logo"
                 app:layout_constraintVertical_chainStyle="packed" />
@@ -77,32 +77,55 @@
                 app:layout_constraintStart_toStartOf="@id/txtNomeApp"
                 app:layout_constraintTop_toBottomOf="@id/txtNomeApp" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnBusca"
-                style="@style/Atelie.BotaoIcone"
-                android:layout_width="46dp"
-                android:layout_height="46dp"
-                android:layout_marginEnd="10dp"
-                android:contentDescription="Buscar obras"
-                android:text="⌕"
-                android:textColor="@color/texto_escuro"
-                android:textSize="26sp"
-                app:backgroundTint="@color/branco"
-                app:layout_constraintBottom_toBottomOf="@id/logo"
-                app:layout_constraintEnd_toStartOf="@id/btnArte"
+            <FrameLayout
+                android:id="@+id/areaNotificacoes"
+                android:layout_width="52dp"
+                android:layout_height="48dp"
+                android:layout_marginEnd="8dp"
+                app:layout_constraintEnd_toStartOf="@id/btnModoEscuro"
                 app:layout_constraintTop_toTopOf="@id/logo"
-                app:strokeColor="@color/borda_clara"
-                app:strokeWidth="2dp" />
+                app:layout_constraintBottom_toBottomOf="@id/logo">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnNotificacoes"
+                    style="@style/Atelie.BotaoIcone"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_gravity="start|center_vertical"
+                    android:contentDescription="Notificações"
+                    android:text="🔔"
+                    android:textSize="20sp"
+                    android:padding="0dp"
+                    app:backgroundTint="@color/branco"
+                    app:strokeColor="@color/borda_clara"
+                    app:strokeWidth="2dp" />
+
+                <TextView
+                    android:id="@+id/txtBadgeNotificacoes"
+                    android:layout_width="wrap_content"
+                    android:layout_height="20dp"
+                    android:layout_gravity="top|end"
+                    android:minWidth="20dp"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:gravity="center"
+                    android:textColor="#FFFFFF"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    android:importantForAccessibility="no"
+                    android:visibility="gone" />
+            </FrameLayout>
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnArte"
+                android:id="@+id/btnModoEscuro"
                 style="@style/Atelie.BotaoIcone"
                 android:layout_width="46dp"
                 android:layout_height="46dp"
-                android:contentDescription="Explorar arte"
-                android:text="✿"
+                android:contentDescription="Modo escuro (em breve)"
+                android:text="☾"
                 android:textColor="@color/branco"
-                android:textSize="24sp"
+                android:textSize="30sp"
+                android:enabled="true"
                 app:backgroundTint="@color/roxo"
                 app:layout_constraintBottom_toBottomOf="@id/logo"
                 app:layout_constraintEnd_toEndOf="@id/guiaFim"
@@ -149,6 +172,10 @@
                 android:layout_marginEnd="10dp"
                 android:hint="Pesquisar artista ou obra"
                 app:boxBackgroundColor="@color/branco"
+                app:endIconMode="custom"
+                app:endIconDrawable="@android:drawable/ic_menu_search"
+                app:endIconContentDescription="Buscar obras"
+                app:endIconTint="@color/texto_escuro"
                 app:layout_constraintEnd_toStartOf="@id/btnFiltros"
                 app:layout_constraintStart_toStartOf="@id/guiaInicio"
                 app:layout_constraintTop_toBottomOf="@id/btnLocalizacao">

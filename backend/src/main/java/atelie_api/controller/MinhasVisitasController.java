@@ -1,5 +1,9 @@
 package atelie_api.controller;
 
+import atelie_api.service.NotificacaoService;
+import org.springframework.transaction.annotation.Transactional;
+
+
 import atelie_api.dto.VisitaResponse;
 import atelie_api.repository.UsuarioRepository;
 
@@ -20,13 +24,16 @@ public class MinhasVisitasController {
 
     private final JdbcTemplate jdbc;
     private final UsuarioRepository usuarios;
+    private final NotificacaoService notificacaoService;
 
     public MinhasVisitasController(
             JdbcTemplate jdbc,
-            UsuarioRepository usuarios
+            UsuarioRepository usuarios,
+            NotificacaoService notificacaoService
     ) {
         this.jdbc = jdbc;
         this.usuarios = usuarios;
+        this.notificacaoService = notificacaoService;
     }
 
     @GetMapping
@@ -110,6 +117,7 @@ rs.getString("endereco")
                 idVisitante
         );
     }
+    @Transactional
     @PatchMapping("/{idVisita}/cancelar")
 public java.util.Map<String, Object> cancelarVisita(
         @PathVariable Integer idVisita,
@@ -166,6 +174,23 @@ public java.util.Map<String, Object> cancelarVisita(
                 "Esta visita não pode ser cancelada"
         );
     }
+
+    Integer idArtista = jdbc.queryForObject("""
+            SELECT a.id_usuario
+            FROM public.visita v
+            JOIN public.atelie a
+                ON a.id_atelie = v.id_atelie
+            WHERE v.id_visita = ?
+            """, Integer.class, idVisita);
+
+    notificacaoService.criar(
+            idArtista,
+            "VISITA_CANCELADA",
+            "Visita cancelada",
+            visitante.getNomeCompleto()
+                    + " cancelou uma visita ao seu ateliê.",
+            idVisita
+    );
 
     return java.util.Map.of(
             "idVisita", idVisita,

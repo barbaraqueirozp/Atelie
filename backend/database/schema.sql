@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict jabcYDXgx8bKOeSd8nIzImwHXW2E8IJYYdDFdjX79R24mHDIWr7HXkGYfyTc7sW
+\restrict YwJhf5RNXbFcbTwn8fDUY034DvHJbbbLLifpph4VKF1u8QYH8ue96Aq0xEobcmd
 
 -- Dumped from database version 18.6
 -- Dumped by pg_dump version 19.0
@@ -214,6 +214,43 @@ CREATE SEQUENCE public.localizacao_entrega_id_localizacao_seq
 --
 
 ALTER SEQUENCE public.localizacao_entrega_id_localizacao_seq OWNED BY public.localizacao_entrega.id_localizacao;
+
+
+--
+-- Name: notificacao; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.notificacao (
+    id_notificacao integer NOT NULL,
+    id_usuario integer NOT NULL,
+    tipo character varying(50) NOT NULL,
+    titulo character varying(150) NOT NULL,
+    mensagem text NOT NULL,
+    id_referencia integer,
+    lida boolean DEFAULT false NOT NULL,
+    data_criacao timestamp without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    data_leitura timestamp without time zone
+);
+
+
+--
+-- Name: notificacao_id_notificacao_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.notificacao_id_notificacao_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: notificacao_id_notificacao_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.notificacao_id_notificacao_seq OWNED BY public.notificacao.id_notificacao;
 
 
 --
@@ -529,6 +566,13 @@ ALTER TABLE ONLY public.localizacao_entrega ALTER COLUMN id_localizacao SET DEFA
 
 
 --
+-- Name: notificacao id_notificacao; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.notificacao ALTER COLUMN id_notificacao SET DEFAULT nextval('public.notificacao_id_notificacao_seq'::regclass);
+
+
+--
 -- Name: obra_arte id_obra; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -591,6 +635,14 @@ ALTER TABLE ONLY public.localizacao_entrega
 
 
 --
+-- Name: notificacao notificacao_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.notificacao
+    ADD CONSTRAINT notificacao_pkey PRIMARY KEY (id_notificacao);
+
+
+--
 -- Name: obra_arte obra_arte_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -643,6 +695,20 @@ ALTER TABLE ONLY public.visita
 --
 
 CREATE INDEX idx_favorito_obra ON public.favorito USING btree (id_obra);
+
+
+--
+-- Name: idx_notificacao_nao_lida; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_notificacao_nao_lida ON public.notificacao USING btree (id_usuario) WHERE (lida = false);
+
+
+--
+-- Name: idx_notificacao_usuario_data; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_notificacao_usuario_data ON public.notificacao USING btree (id_usuario, data_criacao DESC);
 
 
 --
@@ -731,6 +797,14 @@ ALTER TABLE ONLY public.localizacao_entrega
 
 
 --
+-- Name: notificacao fk_notificacao_usuario; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.notificacao
+    ADD CONSTRAINT fk_notificacao_usuario FOREIGN KEY (id_usuario) REFERENCES public.usuario(id_usuario) ON DELETE CASCADE;
+
+
+--
 -- Name: obra_arte fk_obra_vendedor; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -790,4 +864,4 @@ ALTER TABLE ONLY public.visita
 -- PostgreSQL database dump complete
 --
 
-\unrestrict jabcYDXgx8bKOeSd8nIzImwHXW2E8IJYYdDFdjX79R24mHDIWr7HXkGYfyTc7sW
+\unrestrict YwJhf5RNXbFcbTwn8fDUY034DvHJbbbLLifpph4VKF1u8QYH8ue96Aq0xEobcmd

@@ -107,8 +107,11 @@ public class PerfilFragment extends Fragment {
                 v -> startActivity(
                         new Intent(requireContext(), VisitasActivity.class)
                 ));
-        item(binding.menuNotificacoes, "🔔", "Notificações", "Vendas, visitas e novidades",
-                v -> emBreve("Notificações", "🔔", "Avisos sobre compras, vendas e visitas aos ateliês."));
+        item(binding.menuNotificacoes, "🔔", "Notificações", "Acompanhe seus avisos",
+                v -> startActivity(new Intent(
+                        requireContext(),
+                        NotificacoesActivity.class
+                )));
         item(binding.menuConversas, "💬", "Conversas", "Mensagens com artistas e compradores",
                 v -> emBreve("Conversas", "💬", "Converse com artistas e colecionadores sem sair do app."));
         item(binding.menuConfiguracoes, "⚙", "Configurações da conta", "Dados pessoais, senha e privacidade",
