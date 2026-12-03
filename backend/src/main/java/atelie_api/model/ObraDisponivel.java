@@ -1,3 +1,4 @@
+
 package atelie_api.model;
 
 import jakarta.persistence.*;
@@ -8,8 +9,7 @@ import java.time.LocalDateTime;
 
 /**
  * Lê a VIEW public.vw_obras_disponiveis (somente leitura).
- * A view já junta obra + vendedor + imagem de capa, que é exatamente
- * o que as telas do app mostram.
+ * A view reúne obra, vendedor, imagem de capa e status.
  */
 @Entity
 @Immutable
@@ -22,10 +22,7 @@ public class ObraDisponivel {
 
     private String titulo;
     private String descricao;
-
-    /** No app, é a "categoria": Pintura, Escultura ou Fotografia. */
     private String tecnica;
-
     private String dimensoes;
     private BigDecimal preco;
 
@@ -46,6 +43,10 @@ public class ObraDisponivel {
     @Column(name = "imagem_capa")
     private String imagemCapa;
 
+    // Status da obra
+    @Column(name = "status")
+    private String status;
+
     public Integer getIdObra() { return idObra; }
     public String getTitulo() { return titulo; }
     public String getDescricao() { return descricao; }
@@ -59,4 +60,8 @@ public class ObraDisponivel {
     public String getCidade() { return cidade; }
     public String getEstado() { return estado; }
     public String getImagemCapa() { return imagemCapa; }
+
+    public String getStatus() {
+        return status;
+    }
 }

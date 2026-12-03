@@ -61,3 +61,4 @@ http-client.private.env.json
 teste-endereco.http
 teste-favoritos.http
 teste-gerenciar-obras.http
+teste-compras.http

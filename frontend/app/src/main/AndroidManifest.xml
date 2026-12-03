@@ -18,9 +18,11 @@
         android:theme="@style/Theme.Ateliê"
         android:usesCleartextTraffic="false">
         <activity
-            android:name=".PerfilPublicoActivity"
+            android:name=".CompraActivity"
             android:exported="false" />
-        <!-- Compartilhamento seguro de imagens com a câmera -->
+        <activity
+            android:name=".PerfilPublicoActivity"
+            android:exported="false" /> <!-- Compartilhamento seguro de imagens com a câmera -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -76,6 +78,18 @@
             android:exported="false" />
         <activity
             android:name=".NotificacoesActivity"
+            android:exported="false" />
+        <activity
+            android:name=".MinhasComprasActivity"
+            android:exported="false" />
+        <activity
+            android:name=".MinhasVendasActivity"
+            android:exported="false" />
+        <activity
+            android:name=".DetalheVendaActivity"
+            android:exported="false" />
+        <activity
+            android:name=".DetalheCompraActivity"
             android:exported="false" />
     </application>
 
