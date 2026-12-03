@@ -239,6 +239,10 @@
                 android:id="@+id/menuAtelie"
                 layout="@layout/item_menu_perfil" />
             <include
+                android:id="@+id/menuVendas"
+                layout="@layout/item_menu_perfil"
+                android:visibility="gone" />
+            <include
                 android:id="@+id/menuCompras"
                 layout="@layout/item_menu_perfil" />
             <include
@@ -338,4 +342,3 @@
 
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>
-

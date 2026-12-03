@@ -98,8 +98,14 @@ public class PerfilFragment extends Fragment {
     private void configurarMenu() {
         item(binding.menuAtelie, "🎨", "Meu ateliê", "Endereço, especialidade e visitas",
                 v -> abrirCadastroAtelie());
+        item(binding.menuVendas, "💰", "Minhas vendas",
+                "Acompanhe suas obras vendidas",
+                v -> startActivity(new Intent(
+                        requireContext(),
+                        MinhasVendasActivity.class
+                )));
         item(binding.menuCompras, "🛍", "Minhas compras", "Obras que você comprou",
-                v -> emBreve("Minhas compras", "🛍", "Aqui você vai acompanhar suas compras e entregas."));
+                v -> startActivity(new Intent(requireContext(), MinhasComprasActivity.class)));
         item(binding.menuFavoritas, "♡", "Favoritas", "Obras que você marcou com coração",
                 v -> emBreve("Favoritas", "♡", "As obras que você favoritar vão aparecer aqui."));
         item(binding.menuVisitas, "📅", "Visitas",
@@ -136,8 +142,12 @@ public class PerfilFragment extends Fragment {
         binding.cardSemAtelie.setVisibility(vendedor && !temAtelie ? View.VISIBLE : View.GONE);
         binding.menuAtelie.getRoot().setVisibility(vendedor && temAtelie ? View.VISIBLE : View.GONE);
 
+        binding.menuVendas.getRoot().setVisibility(vendedor ? View.VISIBLE : View.GONE);
+
+        // Compras disponíveis para artistas e compradores
+        binding.menuCompras.getRoot().setVisibility(View.VISIBLE);
+
         // Comprador
-        binding.menuCompras.getRoot().setVisibility(vendedor ? View.GONE : View.VISIBLE);
         binding.menuFavoritas.getRoot().setVisibility(vendedor ? View.GONE : View.VISIBLE);
         binding.menuVender.getRoot().setVisibility(vendedor ? View.GONE : View.VISIBLE);
 

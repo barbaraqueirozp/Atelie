@@ -159,7 +159,6 @@ public class InicioFragment extends Fragment {
         }
 
         mostrarSaudacao();
-        configurarDestaques();
         configurarArtistas();
         binding.btnOutraLocalizacao.setOnClickListener(
                 v -> abrirSeletorCidade()
@@ -1149,7 +1148,10 @@ public class InicioFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        if (binding == null) return;
+        if (binding == null || !isAdded()) return;
+
+        // Reconsulta as obras disponíveis ao retornar à tela inicial.
+        configurarDestaques();
         atualizarContadorNotificacoes();
 
         FavoritosEstado.carregar(requireContext(), new FavoritosEstado.Resultado() {

@@ -1,4 +1,3 @@
-
 package com.example.ateli.api;
 
 import com.example.ateli.Obra;
@@ -40,10 +39,14 @@ public interface AtelieApi {
     // CADASTRO E LOGIN
 
     @POST("usuarios")
-    Call<UsuarioResponse> cadastrar(@Body CadastroRequest dados);
+    Call<UsuarioResponse> cadastrar(
+            @Body CadastroRequest dados
+    );
 
     @POST("login")
-    Call<UsuarioResponse> login(@Body LoginRequest dados);
+    Call<UsuarioResponse> login(
+            @Body LoginRequest dados
+    );
 
     // CONSULTA PÚBLICA DE OBRAS
 
@@ -58,7 +61,9 @@ public interface AtelieApi {
     );
 
     @GET("obras/{id}")
-    Call<Obra> buscarObra(@Path("id") int id);
+    Call<Obra> buscarObra(
+            @Path("id") int id
+    );
 
     // GERENCIAMENTO DE OBRAS
 
@@ -157,24 +162,46 @@ public interface AtelieApi {
             @Path("idObra") int idObra
     );
 
-// ==================== NOTIFICAÇÕES ====================
+    // NOTIFICAÇÕES
 
-    // Listar notificações do usuário
     @GET("notificacoes")
     Call<List<NotificacaoResponse>> listarNotificacoes();
 
-    // Contar notificações não lidas
     @GET("notificacoes/nao-lidas")
     Call<NotificacaoContadorResponse> contarNotificacoesNaoLidas();
 
-    // Marcar uma notificação como lida
     @PATCH("notificacoes/{idNotificacao}/lida")
     Call<Map<String, Object>> marcarNotificacaoComoLida(
             @Path("idNotificacao") int idNotificacao
     );
 
-    // Marcar todas as notificações como lidas
     @PATCH("notificacoes/lidas")
     Call<Map<String, Object>> marcarTodasNotificacoesComoLidas();
 
+    // SISTEMA DE COMPRAS
+
+    @POST("compras")
+    Call<CompraResponse> comprarObra(
+            @Body CompraRequest dados
+    );
+
+    // HISTÓRICO DE COMPRAS
+
+    @GET("minhas-compras")
+    Call<List<HistoricoCompraResponse>> listarMinhasCompras();
+
+    @GET("minhas-compras/{id}")
+    Call<HistoricoCompraResponse> detalharMinhaCompra(
+            @Path("id") int idTransacao
+    );
+
+    // HISTÓRICO DE VENDAS
+
+    @GET("minhas-vendas")
+    Call<List<HistoricoVendaResponse>> listarMinhasVendas();
+
+    @GET("minhas-vendas/{id}")
+    Call<HistoricoVendaResponse> detalharMinhaVenda(
+            @Path("id") int idTransacao
+    );
 }

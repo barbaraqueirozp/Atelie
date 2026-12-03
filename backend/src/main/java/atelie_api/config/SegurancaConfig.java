@@ -1,4 +1,3 @@
-
 package atelie_api.config;
 
 import org.springframework.context.annotation.Bean;
@@ -43,6 +42,7 @@ public class SegurancaConfig {
             .authorizeHttpRequests(auth -> auth
 
                 // Permite o processamento interno de erros
+
                 .dispatcherTypeMatchers(
                     DispatcherType.ERROR
                 ).permitAll()
@@ -120,7 +120,8 @@ public class SegurancaConfig {
                     "/favoritos/{idObra}"
                 ).authenticated()
 
-                // Notificações
+                // SISTEMA DE NOTIFICACOES
+
                 .requestMatchers(
                     HttpMethod.GET,
                     "/notificacoes",
@@ -133,7 +134,29 @@ public class SegurancaConfig {
                     "/notificacoes/{id}/lida"
                 ).authenticated()
 
+                // SISTEMA DE COMPRAS
+
+                .requestMatchers(
+                    HttpMethod.POST,
+                    "/compras"
+                ).authenticated()
+
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/minhas-compras",
+                    "/minhas-compras/{id}"
+                ).authenticated()
+
+                // SISTEMA DE VENDAS
+
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/minhas-vendas",
+                    "/minhas-vendas/{id}"
+                ).authenticated()
+
                 // Bloqueia todas as demais rotas
+
                 .anyRequest().denyAll()
             )
 

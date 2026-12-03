@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="16dp"
+    app:cardBackgroundColor="@color/branco"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="0dp"
+    app:strokeColor="@color/borda_clara"
+    app:strokeWidth="1dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <!-- Número e data do pedido -->
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/txtNumeroPedido"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Pedido #8"
+                android:textColor="@color/texto_escuro"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/txtDataCompra"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="03/12/2026"
+                android:textColor="@color/texto_cinza"
+                android:textSize="12sp" />
+
+        </LinearLayout>
+
+        <!-- Status da compra -->
+
+        <TextView
+            android:id="@+id/txtStatusCompra"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_secao"
+            android:paddingStart="12dp"
+            android:paddingTop="6dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="6dp"
+            android:text="Compra confirmada"
+            android:textColor="@color/texto_escuro"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <!-- Imagem e informações da obra -->
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/imgObra"
+                android:layout_width="96dp"
+                android:layout_height="112dp"
+                android:background="@color/fundo_creme"
+                android:contentDescription="Imagem da obra adquirida"
+                android:scaleType="centerCrop"
+                app:shapeAppearanceOverlay="@style/FormaImagemObra" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/txtTituloObra"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="2"
+                    android:text="Título da obra"
+                    android:textColor="@color/texto_escuro"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/txtNomeArtista"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:ellipsize="end"
+                    android:maxLines="2"
+                    android:text="Nome do artista"
+                    android:textColor="@color/texto_cinza"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/txtValorCompra"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="R$ 250,00"
+                    android:textColor="@color/texto_escuro"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <!-- Divisor -->
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="12dp"
+            android:background="@color/borda_clara" />
+
+        <!-- Forma de recebimento -->
+
+        <TextView
+            android:id="@+id/txtTipoRecebimento"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Entrega pelos Correios"
+            android:textColor="@color/texto_cinza"
+            android:textSize="14sp" />
+
+        <!-- Identificação de pagamento simulado -->
+
+        <TextView
+            android:id="@+id/txtPagamentoSimulado"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Pagamento simulado • Nenhuma cobrança real"
+            android:textColor="@color/texto_cinza"
+            android:textSize="11sp"
+            android:visibility="gone" />
+
+        <!-- Botão de detalhes -->
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnVerDetalhes"
+            style="@style/Atelie.Botao"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="14dp"
+            android:text="Ver detalhes"
+            android:textAllCaps="false"
+            app:backgroundTint="@color/coral_botao" />
+
+    </LinearLayout>
+
+</com.google.android.material.card.MaterialCardView>

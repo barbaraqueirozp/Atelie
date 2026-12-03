@@ -152,11 +152,8 @@ public class ExplorarFragment extends Fragment {
         String buscaRecebida = savedInstanceState != null
                 ? savedInstanceState.getString("estado_busca") : args.getString("EXTRA_BUSCA");
 
-        if (buscaRecebida != null && !buscaRecebida.trim().isEmpty()) {
-            aplicarFiltroPorTexto(buscaRecebida);
-        } else {
-            aplicarFiltro(categoriaAtual);
-        }
+        buscaAtual = buscaRecebida != null && !buscaRecebida.trim().isEmpty()
+                ? buscaRecebida : null;
 
         binding.grupoFiltros.setOnCheckedStateChangeListener((grupo, idsMarcados) -> {
             if (!idsMarcados.isEmpty()) {
@@ -392,7 +389,14 @@ public class ExplorarFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        if (binding == null) return;
+        if (binding == null || !isAdded()) return;
+
+        // Atualiza as obras disponíveis ao retornar dos detalhes ou da compra.
+        if (buscaAtual != null && !buscaAtual.trim().isEmpty()) {
+            aplicarFiltroPorTexto(buscaAtual);
+        } else {
+            aplicarFiltro(categoriaAtual);
+        }
 
         FavoritosEstado.carregar(requireContext(), new FavoritosEstado.Resultado() {
             @Override
@@ -415,3 +419,4 @@ public class ExplorarFragment extends Fragment {
         if (adapter != null) adapter.notifyDataSetChanged();
     }
 }
+
