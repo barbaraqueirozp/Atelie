@@ -10,6 +10,7 @@ public class AtelieApplication extends Application {
     public void onCreate() {
         super.onCreate();
 
+
         ApiClient.inicializar(this);
     }
 }

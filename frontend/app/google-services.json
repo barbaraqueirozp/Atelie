@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "219194762359",
+    "project_id": "chat-atelie",
+    "storage_bucket": "chat-atelie.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:219194762359:android:cd5822ece34732fa645272",
+        "android_client_info": {
+          "package_name": "com.example.ateli"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBHdFxhIjYYkCG5tGQKxX4eV5HCDUXwQjE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

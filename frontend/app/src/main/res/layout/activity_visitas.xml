@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:orientation="vertical"
-    android:background="#FFF4E4"
+    android:background="@color/fundo_creme"
     android:padding="20dp">
 
     <LinearLayout
@@ -20,7 +20,7 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@android:drawable/ic_menu_revert"
             android:contentDescription="Voltar"
-            android:tint="#261B16"/>
+            app:tint="@color/texto_escuro"/>
 
         <TextView
             android:layout_width="wrap_content"
@@ -29,7 +29,7 @@
             android:text="Visitas"
             android:textSize="26sp"
             android:textStyle="bold"
-            android:textColor="#261B16"/>
+            android:textColor="@color/texto_escuro"/>
 
     </LinearLayout>
 
@@ -50,7 +50,7 @@
             android:text="Recebidas"
             android:textAllCaps="false"
             android:textColor="#FFFFFF"
-            android:backgroundTint="#594337"/>
+            android:backgroundTint="@color/aba_ativa"/>
 
         <Button
             android:id="@+id/btnMinhasVisitas"
@@ -61,7 +61,7 @@
             android:text="Minhas visitas"
             android:textAllCaps="false"
             android:textColor="#261B16"
-            android:backgroundTint="#EBDDCB"/>
+            android:backgroundTint="@color/aba_inativa"/>
 
     </LinearLayout>
 
@@ -79,7 +79,7 @@
         android:layout_marginTop="32dp"
         android:gravity="center"
         android:text="Nenhuma visita encontrada."
-        android:textColor="#806650"
+        android:textColor="@color/texto_cinza"
         android:textSize="16sp"
         android:visibility="gone"/>
 

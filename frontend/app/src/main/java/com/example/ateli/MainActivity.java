@@ -15,6 +15,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import com.example.ateli.databinding.ActivityMainBinding;
+import com.example.ateli.ExplorarFragment;
 
 public class MainActivity extends AppCompatActivity {
     public static final String EXTRA_NOME_USUARIO = "com.example.ateli.EXTRA_NOME_USUARIO";
@@ -22,9 +23,28 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        android.content.SharedPreferences prefs = getSharedPreferences("ConfiguracoesApp", MODE_PRIVATE);
+
+        boolean isModoEscuro = prefs.getBoolean("modo_escuro", false);
+
+        if (isModoEscuro) {
+
+            androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(
+
+                    androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES);
+
+        } else {
+
+            androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(
+
+                    androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO);
+
+        }
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         binding = ActivityMainBinding.inflate(getLayoutInflater());
+
+
         setContentView(binding.getRoot());
         ViewCompat.setOnApplyWindowInsetsListener(binding.main, (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
