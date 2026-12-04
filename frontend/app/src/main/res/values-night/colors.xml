@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <!-- Paleta do Ateliê (Modo Escuro) -->
+    <color name="branco">#121212</color>
+    <color name="fundo_creme">#181615</color>
+    <color name="fundo_login">#141312</color>
+    <color name="coral">#FF5B3D</color>
+    <color name="coral_card">#F87862</color>
+    <color name="azul_botao">#667BE5</color>
+    <color name="azul_link">#6C9EFF</color>
+    <color name="roxo">#8054F6</color>
+    <color name="marrom_banner">#3B221D</color>
+    <color name="texto_escuro">#F5EFEA</color>
+    <color name="texto_cinza">#B0A8A4</color>
+    <color name="texto_login">#F2F2F7</color>
+    <color name="texto_login_sec">#C4B9B7</color>
+    <color name="texto_hint">#9E9694</color>
+    <color name="texto_termos">#8A827F</color>
+    <color name="icone_inativo">#777777</color>
+    <color name="campo_fundo">#242120</color>
+    <color name="borda_botao">#3E3A38</color>
+    <color name="borda_clara">#2E2B29</color>
+    <color name="divisor">#363230</color>
+    <color name="aba_ativa">#D9BFA8</color>
+    <color name="texto_aba_ativa">#261B16</color>
+    <color name="aba_inativa">#3A2E27</color>
+    <color name="borda">#6B5A4C</color>
+</resources>
