@@ -144,6 +144,34 @@ public class InicioFragment extends Fragment {
         binding.txtBadgeNotificacoes.setBackground(fundoBadge);
         binding.btnNotificacoes.setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), NotificacoesActivity.class)));
+        binding.btnModoEscuro.setOnClickListener(v -> {
+
+            android.content.SharedPreferences prefs = requireContext()
+
+                    .getSharedPreferences("ConfiguracoesApp", android.content.Context.MODE_PRIVATE);
+
+            int modoAtual = androidx.appcompat.app.AppCompatDelegate.getDefaultNightMode();
+
+            boolean ativarEscuro = (modoAtual != androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES);
+
+            prefs.edit().putBoolean("modo_escuro", ativarEscuro).apply();
+
+            if (ativarEscuro) {
+
+                androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(
+
+                        androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES);
+
+            } else {
+
+                androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(
+
+                        androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO);
+
+            }
+            requireActivity().recreate();
+        });
+
         fusedLocationClient =
                 LocationServices.getFusedLocationProviderClient(requireActivity());
 
@@ -174,7 +202,7 @@ public class InicioFragment extends Fragment {
                 abrirExplorar(ObraRepositorio.CATEGORIA_TODAS));
 
         // Botão reservado para a futura implementação do modo escuro.
-        binding.btnModoEscuro.setClickable(false);
+
 
         binding.tilBusca.setEndIconOnClickListener(v -> {
             String termoBuscar = binding.campoBusca.getText().toString().trim();
